@@ -26,6 +26,7 @@ class WinnerApp {
     this.winners = [];
     this.duration = 5; // seconds
     this.autoRemove = false;
+    this.isPrizeMode = false; // true when wheel slices are prizes (not participant names)
     this.styleMode = 'vibrant';
     this.contestTitle = 'توقع نتيجة مباراة إسبانيا والأرجنتين';
     this.prizeTitle = 'عازل حراري كامل';
@@ -308,7 +309,7 @@ class WinnerApp {
       });
     }
 
-    // Load Prizes as Slices to Wheel
+    // Load Prizes as Slices to Wheel — activates Prize Mode (no exclusion on win)
     if (this.loadPrizesToWheelBtn) {
       this.loadPrizesToWheelBtn.addEventListener('click', () => {
         const prizes = this.prizesTextarea
@@ -318,11 +319,12 @@ class WinnerApp {
         if (prizes.length > 0) {
           this.prizesList = prizes;
           this.names = [...prizes];
+          this.isPrizeMode = true; // Enable prize mode — no exclusion after win
           if (this.namesTextarea) this.namesTextarea.value = this.names.join('\n');
           this.wheel.setItems(this.names);
           this.updateUI();
           this.saveState();
-          alert('تم شحن قائمة الجوائز كقطاعات في العجلة بنجاح 🎡');
+          alert('تم شحن قائمة الجوائز كقطاعات في العجلة بنجاح 🎡\n\n(وضع الجوائز: لن يتم استبعاد الجائزة بعد السحب)');
         }
       });
     }
@@ -332,7 +334,7 @@ class WinnerApp {
       this.spinBtn.addEventListener('click', () => this.spin());
     }
 
-    // Textarea Changes
+    // Textarea Changes — switching back to names mode when user edits manually
     if (this.namesTextarea) {
       this.namesTextarea.addEventListener('input', () => {
         this.names = this.namesTextarea.value
@@ -340,6 +342,7 @@ class WinnerApp {
           .map(n => n.trim())
           .filter(n => n.length > 0);
 
+        this.isPrizeMode = false; // User is editing names manually — disable prize mode
         this.wheel.setItems(this.names);
         this.updateBadges();
         this.saveState();
@@ -606,7 +609,7 @@ class WinnerApp {
 
     const winnerRecord = {
       name: winnerName,
-      prize: this.prizeTitle || 'جائزة مسابقة هافركامب',
+      prize: this.isPrizeMode ? winnerName : (this.prizeTitle || 'جائزة مسابقة هافركامب'),
       time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
     };
     this.winners.unshift(winnerRecord);
@@ -618,15 +621,26 @@ class WinnerApp {
     soundManager.playWinFanfare(this.victorySound);
 
     if (this.winnerNameDisplay) this.winnerNameDisplay.textContent = winnerName;
-    if (this.winnerModalTitle) this.winnerModalTitle.textContent = `مبــــارك الفائز بـ ${this.contestTitle}! 🎉`;
-    
-    if (this.winnerPrizeDisplay) {
-      if (this.prizeTitle) {
-        this.winnerPrizeDisplay.textContent = `🎁 الجائزة: ${this.prizeTitle}`;
-        this.winnerPrizeDisplay.style.display = 'inline-block';
-      } else {
-        this.winnerPrizeDisplay.style.display = 'none';
+
+    // In prize mode: show prize name as main result, adjust title
+    if (this.isPrizeMode) {
+      if (this.winnerModalTitle) this.winnerModalTitle.textContent = `🎁 الجائزة المسحوبة لـ ${this.contestTitle}!`;
+      if (this.winnerPrizeDisplay) this.winnerPrizeDisplay.style.display = 'none';
+    } else {
+      if (this.winnerModalTitle) this.winnerModalTitle.textContent = `مبــــارك الفائز بـ ${this.contestTitle}! 🎉`;
+      if (this.winnerPrizeDisplay) {
+        if (this.prizeTitle) {
+          this.winnerPrizeDisplay.textContent = `🎁 الجائزة: ${this.prizeTitle}`;
+          this.winnerPrizeDisplay.style.display = 'inline-block';
+        } else {
+          this.winnerPrizeDisplay.style.display = 'none';
+        }
       }
+    }
+
+    // In prize mode: hide exclude button (prizes stay on wheel)
+    if (this.excludeWinnerBtn) {
+      this.excludeWinnerBtn.style.display = this.isPrizeMode ? 'none' : '';
     }
 
     if (this.winnerModal) this.winnerModal.showModal();
@@ -656,7 +670,8 @@ class WinnerApp {
 
       if (this.autoDismissTimer) clearTimeout(this.autoDismissTimer);
       this.autoDismissTimer = setTimeout(() => {
-        if (this.autoRemove) {
+        // Only exclude in names mode — never exclude in prize mode
+        if (this.autoRemove && !this.isPrizeMode) {
           this.excludeWinner();
         }
         this.closeWinnerModal();
