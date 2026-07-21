@@ -70,6 +70,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.logo-badge:hover {
+  border-color: var(--accent-cyan);
+  transform: scale(1.05);
 }
 
 .header h1 {
@@ -372,6 +378,7 @@ canvas#wheelCanvas {
   height: 100%;
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
 }
 
 .flex-fill {
@@ -478,6 +485,47 @@ canvas#wheelCanvas {
   gap: 0.3rem;
   margin-top: 0.4rem;
   font-size: 0.825rem;
+}
+
+/* Company Footer Card */
+.company-footer-card {
+  margin-top: 0.5rem;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--bg-card-border);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.775rem;
+}
+
+.cf-title {
+  font-weight: 800;
+  color: var(--accent-gold);
+}
+
+.cf-desc {
+  color: var(--text-muted);
+  font-size: 0.725rem;
+}
+
+.cf-links {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.2rem;
+}
+
+.cf-link {
+  color: var(--accent-cyan);
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.cf-link:hover {
+  text-decoration: underline;
+  opacity: 0.85;
 }
 
 /* Buttons */
