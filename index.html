@@ -283,8 +283,10 @@
           <!-- Tab Content 4: Settings & Company Info -->
           <div id="tab-settings" class="tab-content">
             <div class="panel-block">
+              
+              <!-- Spin Speed Setting -->
               <div class="setting-item">
-                <label>سرعة ومدة دوران العجلة (Speed & Duration):</label>
+                <label>سرعة ومدة دوران العجلة (Spin Speed):</label>
                 <div class="speed-presets-grid">
                   <button class="btn btn-outline speed-preset-btn" data-speed="3">🚀 سريع (3ث)</button>
                   <button class="btn btn-outline speed-preset-btn active" data-speed="5">⚡ عادي (5ث)</button>
@@ -296,8 +298,43 @@
                 </div>
               </div>
 
+              <!-- Celebration Style Setting -->
               <div class="setting-item">
-                <label for="wheelStyleSelect">نمط ألوان العجلة:</label>
+                <label for="celebrationStyleSelect">🎉 نمط تأثير الاحتفال (Celebration Effect):</label>
+                <select id="celebrationStyleSelect" class="input-select">
+                  <option value="fireworks" selected>🎆 ألعاب نارية ومدافع ملونة (Fireworks)</option>
+                  <option value="golden_stars">🌟 نجوم ذهبية ملكية (Golden Stars)</option>
+                  <option value="confetti">🎊 قصاصات ورقية ملونة (Classic Confetti)</option>
+                  <option value="emojis">🚗 إيموجي جوائز وسيارات (Car & Gift Emojis)</option>
+                  <option value="none">🚫 بدون تأثير احتفال (No Celebration)</option>
+                </select>
+              </div>
+
+              <!-- Celebration Duration Setting -->
+              <div class="setting-item">
+                <label for="celebrationDurationSelect">⏱️ مدة شاشة الفائز والاحتفال:</label>
+                <select id="celebrationDurationSelect" class="input-select">
+                  <option value="3000">3 ثوانٍ</option>
+                  <option value="5000">5 ثوانٍ</option>
+                  <option value="8000">8 ثوانٍ</option>
+                  <option value="10000" selected>10 ثوانٍ (الافتراضي)</option>
+                  <option value="until_closed">حتى يقوم الشخص بإغلاق النافذة</option>
+                </select>
+              </div>
+
+              <!-- Victory Sound Setting -->
+              <div class="setting-item">
+                <label for="victorySoundSelect">🎵 صوت الفوز والاحتفال (Victory Sound):</label>
+                <select id="victorySoundSelect" class="input-select">
+                  <option value="fanfare" selected>🎺 موسيقى الفوز الحماسية (Fanfare)</option>
+                  <option value="applause">👏 تصفيق جمهور حماسي (Crowd Applause)</option>
+                  <option value="chimes">🔔 أجراس انتصار ذهبية (Golden Chimes)</option>
+                </select>
+              </div>
+
+              <!-- Wheel Colors Style Setting -->
+              <div class="setting-item">
+                <label for="wheelStyleSelect">🎨 نمط ألوان العجلة:</label>
                 <select id="wheelStyleSelect" class="input-select">
                   <option value="vibrant">الألوان الزاهية النظيفة (Clean Vibrant)</option>
                   <option value="duotone">النمط الهادئ الداكن (Dark Slate)</option>

@@ -33,6 +33,11 @@ class WinnerApp {
     this.lastWinner = null;
     this.lastWinnerIndex = -1;
 
+    // Celebration Customization Settings
+    this.celebrationStyle = 'fireworks'; // fireworks, golden_stars, confetti, emojis, none
+    this.celebrationDuration = '10000';  // 3000, 5000, 8000, 10000, until_closed
+    this.victorySound = 'fanfare';        // fanfare, applause, chimes
+
     this.isPanelCollapsed = false;
     this.autoDismissTimer = null;
     this.animTimerId = null;
@@ -78,6 +83,11 @@ class WinnerApp {
     this.durationValue = document.getElementById('durationValue');
     this.wheelStyleSelect = document.getElementById('wheelStyleSelect');
     this.autoRemoveCheck = document.getElementById('autoRemoveCheck');
+
+    // Celebration Control Elements
+    this.celebrationStyleSelect = document.getElementById('celebrationStyleSelect');
+    this.celebrationDurationSelect = document.getElementById('celebrationDurationSelect');
+    this.victorySoundSelect = document.getElementById('victorySoundSelect');
 
     // Contest & Prizes Independent Elements
     this.contestTitleInput = document.getElementById('contestTitleInput');
@@ -166,6 +176,26 @@ class WinnerApp {
       if (savedCollapsed === 'true') {
         this.isPanelCollapsed = true;
       }
+
+      // Celebration Settings
+      const savedCelStyle = localStorage.getItem('draw_celebration_style');
+      if (savedCelStyle) {
+        this.celebrationStyle = savedCelStyle;
+        if (this.celebrationStyleSelect) this.celebrationStyleSelect.value = savedCelStyle;
+      }
+
+      const savedCelDuration = localStorage.getItem('draw_celebration_duration');
+      if (savedCelDuration) {
+        this.celebrationDuration = savedCelDuration;
+        if (this.celebrationDurationSelect) this.celebrationDurationSelect.value = savedCelDuration;
+      }
+
+      const savedVictorySound = localStorage.getItem('draw_victory_sound');
+      if (savedVictorySound) {
+        this.victorySound = savedVictorySound;
+        if (this.victorySoundSelect) this.victorySoundSelect.value = savedVictorySound;
+        soundManager.setSoundStyle(savedVictorySound);
+      }
     } catch (e) {
       console.warn('Failed loading localStorage:', e);
       this.names = [...PRESETS.employees];
@@ -200,12 +230,39 @@ class WinnerApp {
       localStorage.setItem('draw_single_prize', this.prizeTitle);
       localStorage.setItem('draw_contest_prizes', JSON.stringify(this.prizesList));
       localStorage.setItem('draw_panel_collapsed', this.isPanelCollapsed);
+
+      localStorage.setItem('draw_celebration_style', this.celebrationStyle);
+      localStorage.setItem('draw_celebration_duration', this.celebrationDuration);
+      localStorage.setItem('draw_victory_sound', this.victorySound);
     } catch (e) {
       console.warn('Failed saving localStorage:', e);
     }
   }
 
   bindEvents() {
+    // Celebration Customization Controls
+    if (this.celebrationStyleSelect) {
+      this.celebrationStyleSelect.addEventListener('change', (e) => {
+        this.celebrationStyle = e.target.value;
+        this.saveState();
+      });
+    }
+
+    if (this.celebrationDurationSelect) {
+      this.celebrationDurationSelect.addEventListener('change', (e) => {
+        this.celebrationDuration = e.target.value;
+        this.saveState();
+      });
+    }
+
+    if (this.victorySoundSelect) {
+      this.victorySoundSelect.addEventListener('change', (e) => {
+        this.victorySound = e.target.value;
+        soundManager.setSoundStyle(this.victorySound);
+        this.saveState();
+      });
+    }
+
     // Collapsible Panel Toggle with Hamburger Icon
     if (this.togglePanelBtn) {
       this.togglePanelBtn.addEventListener('click', () => {
@@ -542,7 +599,8 @@ class WinnerApp {
     this.updateBadges();
     this.saveState();
 
-    soundManager.playWinFanfare();
+    // Play Victory Sound according to user preference
+    soundManager.playWinFanfare(this.victorySound);
 
     if (this.winnerNameDisplay) this.winnerNameDisplay.textContent = winnerName;
     if (this.winnerModalTitle) this.winnerModalTitle.textContent = `مبــــارك الفائز بـ ${this.contestTitle}! 🎉`;
@@ -558,40 +616,42 @@ class WinnerApp {
 
     if (this.winnerModal) this.winnerModal.showModal();
 
-    // Fire Full-Screen Top-Layer Celebration Confetti & Fireworks every single win!
+    // Fire Full-Screen Celebration according to user chosen style!
     this.fireGrandCelebration();
 
-    // 10 Seconds Auto-Dismiss Countdown Bar
-    const DISPLAY_DURATION_MS = 10000;
+    // Celebration Auto-Dismiss Timer Logic
+    if (this.celebrationDuration === 'until_closed') {
+      if (this.timerProgressWrapper) this.timerProgressWrapper.style.display = 'none';
+    } else {
+      const displayDurationMs = parseInt(this.celebrationDuration, 10) || 10000;
 
-    if (this.timerProgressWrapper) {
-      this.timerProgressWrapper.style.display = 'block';
+      if (this.timerProgressWrapper) this.timerProgressWrapper.style.display = 'block';
+      if (this.timerProgressBar) this.timerProgressBar.style.width = '100%';
+
+      const startTime = Date.now();
+
+      if (this.animTimerId) clearInterval(this.animTimerId);
+      this.animTimerId = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const remainingRatio = Math.max(0, 1 - (elapsed / displayDurationMs));
+        if (this.timerProgressBar) {
+          this.timerProgressBar.style.width = `${remainingRatio * 100}%`;
+        }
+      }, 50);
+
+      if (this.autoDismissTimer) clearTimeout(this.autoDismissTimer);
+      this.autoDismissTimer = setTimeout(() => {
+        if (this.autoRemove) {
+          this.excludeWinner();
+        }
+        this.closeWinnerModal();
+      }, displayDurationMs);
     }
-    if (this.timerProgressBar) {
-      this.timerProgressBar.style.width = '100%';
-    }
-
-    const startTime = Date.now();
-
-    if (this.animTimerId) clearInterval(this.animTimerId);
-    this.animTimerId = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const remainingRatio = Math.max(0, 1 - (elapsed / DISPLAY_DURATION_MS));
-      if (this.timerProgressBar) {
-        this.timerProgressBar.style.width = `${remainingRatio * 100}%`;
-      }
-    }, 50);
-
-    if (this.autoDismissTimer) clearTimeout(this.autoDismissTimer);
-    this.autoDismissTimer = setTimeout(() => {
-      if (this.autoRemove) {
-        this.excludeWinner();
-      }
-      this.closeWinnerModal();
-    }, DISPLAY_DURATION_MS);
   }
 
   fireGrandCelebration() {
+    if (this.celebrationStyle === 'none') return;
+
     const modalCanvas = document.getElementById('modalConfettiCanvas');
     if (!modalCanvas) return;
 
@@ -606,70 +666,171 @@ class WinnerApp {
       } catch (e) {}
     }
 
-    // Always create a clean canvas worker instance for guaranteed consecutive wins
     this.celebrationConfetti = confetti.create(modalCanvas, {
       resize: true,
       useWorker: true
     });
 
     const myConfetti = this.celebrationConfetti;
-    const duration = 5 * 1000;
-    const animationEnd = Date.now() + duration;
+    const durationMs = this.celebrationDuration === 'until_closed' ? 8000 : Math.min(parseInt(this.celebrationDuration, 10), 8000);
+    const animationEnd = Date.now() + durationMs;
 
-    // 1. Initial Star & Circle Center Explosion
-    myConfetti({
-      particleCount: 150,
-      spread: 360,
-      startVelocity: 55,
-      origin: { x: 0.5, y: 0.4 },
-      shapes: ['star', 'circle'],
-      colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#F43F5E', '#FFFFFF']
-    });
-
-    // 2. Full-Screen Side Cannons & Realistic Firework Rocket Sky Bursts
-    this.celebrationInterval = setInterval(() => {
-      const timeLeft = animationEnd - Date.now();
-
-      if (timeLeft <= 0) {
-        if (this.celebrationInterval) {
-          clearInterval(this.celebrationInterval);
-          this.celebrationInterval = null;
-        }
-        return;
-      }
-
-      // Side Cannon Left
+    // --- STYLE 1: FIREWORKS & CANNONS (ألعاب نارية ومدافع) ---
+    if (this.celebrationStyle === 'fireworks') {
       myConfetti({
-        particleCount: 14,
-        angle: 60,
-        spread: 80,
-        origin: { x: 0, y: 0.75 },
-        colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#FFFFFF']
-      });
-
-      // Side Cannon Right
-      myConfetti({
-        particleCount: 14,
-        angle: 120,
-        spread: 80,
-        origin: { x: 1, y: 0.75 },
-        colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#FFFFFF']
-      });
-
-      // Sky Firework Burst Rockets
-      myConfetti({
-        particleCount: 25,
-        startVelocity: 35,
+        particleCount: 150,
         spread: 360,
-        ticks: 70,
-        origin: {
-          x: 0.15 + Math.random() * 0.7,
-          y: 0.15 + Math.random() * 0.45
-        },
+        startVelocity: 55,
+        origin: { x: 0.5, y: 0.4 },
         shapes: ['star', 'circle'],
-        colors: ['#FFE600', '#FFD700', '#00F0FF', '#FF007F', '#00FF88', '#FFFFFF']
+        colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#F43F5E', '#FFFFFF']
       });
-    }, 220);
+
+      this.celebrationInterval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          if (this.celebrationInterval) {
+            clearInterval(this.celebrationInterval);
+            this.celebrationInterval = null;
+          }
+          return;
+        }
+
+        myConfetti({
+          particleCount: 14,
+          angle: 60,
+          spread: 80,
+          origin: { x: 0, y: 0.75 },
+          colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#FFFFFF']
+        });
+
+        myConfetti({
+          particleCount: 14,
+          angle: 120,
+          spread: 80,
+          origin: { x: 1, y: 0.75 },
+          colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#FFFFFF']
+        });
+
+        myConfetti({
+          particleCount: 25,
+          startVelocity: 35,
+          spread: 360,
+          ticks: 70,
+          origin: { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.45 },
+          shapes: ['star', 'circle'],
+          colors: ['#FFE600', '#FFD700', '#00F0FF', '#FF007F', '#00FF88', '#FFFFFF']
+        });
+      }, 220);
+    }
+    
+    // --- STYLE 2: GOLDEN STARS (نجوم ذهبية ملكية) ---
+    else if (this.celebrationStyle === 'golden_stars') {
+      myConfetti({
+        particleCount: 120,
+        spread: 360,
+        startVelocity: 45,
+        origin: { x: 0.5, y: 0.35 },
+        shapes: ['star'],
+        colors: ['#FFE600', '#FFD700', '#FFA500', '#FBBF24', '#FFFFFF']
+      });
+
+      this.celebrationInterval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          if (this.celebrationInterval) {
+            clearInterval(this.celebrationInterval);
+            this.celebrationInterval = null;
+          }
+          return;
+        }
+
+        myConfetti({
+          particleCount: 20,
+          startVelocity: 25,
+          spread: 120,
+          origin: { x: Math.random(), y: 0 },
+          shapes: ['star'],
+          colors: ['#FFE600', '#FFD700', '#FFA500', '#FFFFFF']
+        });
+      }, 200);
+    }
+
+    // --- STYLE 3: CLASSIC CONFETTI (قصاصات ورقية ملونة) ---
+    else if (this.celebrationStyle === 'confetti') {
+      myConfetti({
+        particleCount: 160,
+        spread: 100,
+        startVelocity: 45,
+        origin: { x: 0.5, y: 0.5 },
+        colors: ['#38BDF8', '#8B5CF6', '#EC4899', '#10B981', '#FBBF24', '#F43F5E']
+      });
+
+      this.celebrationInterval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          if (this.celebrationInterval) {
+            clearInterval(this.celebrationInterval);
+            this.celebrationInterval = null;
+          }
+          return;
+        }
+
+        myConfetti({
+          particleCount: 15,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0, y: 0.65 }
+        });
+        myConfetti({
+          particleCount: 15,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1, y: 0.65 }
+        });
+      }, 300);
+    }
+
+    // --- STYLE 4: CAR & GIFT EMOJIS (إيموجي سيارات وجوائز) ---
+    else if (this.celebrationStyle === 'emojis') {
+      const emojiShapes = [
+        confetti.shapeFromText({ text: '🚗', scalar: 2.2 }),
+        confetti.shapeFromText({ text: '🏎️', scalar: 2.2 }),
+        confetti.shapeFromText({ text: '🎁', scalar: 2.2 }),
+        confetti.shapeFromText({ text: '🏆', scalar: 2.2 }),
+        confetti.shapeFromText({ text: '✨', scalar: 2.0 }),
+        confetti.shapeFromText({ text: '⭐', scalar: 2.0 })
+      ];
+
+      myConfetti({
+        particleCount: 60,
+        spread: 120,
+        startVelocity: 40,
+        origin: { x: 0.5, y: 0.4 },
+        shapes: emojiShapes,
+        scalar: 2.2
+      });
+
+      this.celebrationInterval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          if (this.celebrationInterval) {
+            clearInterval(this.celebrationInterval);
+            this.celebrationInterval = null;
+          }
+          return;
+        }
+
+        myConfetti({
+          particleCount: 12,
+          startVelocity: 25,
+          spread: 180,
+          origin: { x: Math.random(), y: 0 },
+          shapes: emojiShapes,
+          scalar: 2.2
+        });
+      }, 250);
+    }
   }
 
   renderWinners() {

@@ -3,6 +3,7 @@ class SoundManager {
   constructor() {
     this.audioCtx = null;
     this.muted = false;
+    this.soundStyle = 'fanfare'; // 'fanfare', 'applause', 'chimes'
   }
 
   init() {
@@ -22,6 +23,10 @@ class SoundManager {
     return this.muted;
   }
 
+  setSoundStyle(style) {
+    this.soundStyle = style;
+  }
+
   // Play realistic tick sound when wheel segment passes needle
   playTick(velocityRatio = 1.0) {
     if (this.muted) return;
@@ -32,7 +37,6 @@ class SoundManager {
       const osc = this.audioCtx.createOscillator();
       const gain = this.audioCtx.createGain();
 
-      // Higher pitch & click duration based on velocity
       const freq = 450 + Math.random() * 80 + velocityRatio * 200;
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
@@ -51,17 +55,29 @@ class SoundManager {
     }
   }
 
-  // Play victory fanfare melody
-  playWinFanfare() {
+  // Play victory fanfare sound based on user preference
+  playWinFanfare(customStyle = null) {
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;
 
+    const style = customStyle || this.soundStyle;
+
+    if (style === 'applause') {
+      this.playApplauseSound();
+    } else if (style === 'chimes') {
+      this.playChimesSound();
+    } else {
+      this.playFanfareSound();
+    }
+  }
+
+  playFanfareSound() {
     const notes = [
       { note: 523.25, duration: 0.15, delay: 0 },     // C5
       { note: 659.25, duration: 0.15, delay: 0.15 },  // E5
       { note: 783.99, duration: 0.15, delay: 0.3 },   // G5
-      { note: 1046.50, duration: 0.45, delay: 0.45 }  // C6
+      { note: 1046.50, duration: 0.55, delay: 0.45 }  // C6
     ];
 
     notes.forEach(({ note, duration, delay }) => {
@@ -81,11 +97,62 @@ class SoundManager {
 
           osc.start();
           osc.stop(this.audioCtx.currentTime + duration);
-        } catch (e) {
-          console.warn('Fanfare sound error:', e);
-        }
+        } catch (e) {}
       }, delay * 1000);
     });
+  }
+
+  playChimesSound() {
+    const chimes = [587.33, 739.99, 880.00, 1174.66, 1479.98, 1760.00];
+    chimes.forEach((freq, index) => {
+      setTimeout(() => {
+        try {
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
+
+          gain.gain.setValueAtTime(0.35, this.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.6);
+
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+
+          osc.start();
+          osc.stop(this.audioCtx.currentTime + 0.65);
+        } catch (e) {}
+      }, index * 90);
+    });
+  }
+
+  playApplauseSound() {
+    const bufferSize = this.audioCtx.sampleRate * 1.8; // 1.8 sec applause
+    const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noise = this.audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1000;
+
+    const gain = this.audioCtx.createGain();
+    gain.gain.setValueAtTime(0.05, this.audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.35, this.audioCtx.currentTime + 0.2);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 1.8);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.audioCtx.destination);
+
+    noise.start();
+    noise.stop(this.audioCtx.currentTime + 1.85);
   }
 }
 
