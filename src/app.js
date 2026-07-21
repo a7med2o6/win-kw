@@ -27,6 +27,7 @@ class WinnerApp {
     this.duration = 5; // seconds
     this.autoRemove = false;
     this.isPrizeMode = false; // true when wheel slices are prizes (not participant names)
+    this.prizeWeights = []; // weight per prize slot (higher = more likely)
     this.styleMode = 'vibrant';
     this.contestTitle = 'توقع نتيجة مباراة إسبانيا والأرجنتين';
     this.prizeTitle = 'عازل حراري كامل';
@@ -79,6 +80,22 @@ class WinnerApp {
 
     this.clearWinnersBtn = document.getElementById('clearWinnersBtn');
     this.exportWinnersBtn = document.getElementById('exportWinnersBtn');
+
+    this.prizeWeightsSection = document.getElementById('prizeWeightsSection');
+    this.prizeWeightsList = document.getElementById('prizeWeightsList');
+    this.prizeWeightsEmptyMsg = document.getElementById('prizeWeightsEmptyMsg');
+    this.resetWeightsBtn = document.getElementById('resetWeightsBtn');
+
+    // Password Lock Elements
+    this.panelPasswordInput = document.getElementById('panelPasswordInput');
+    this.savePanelPasswordBtn = document.getElementById('savePanelPasswordBtn');
+    this.clearPanelPasswordBtn = document.getElementById('clearPanelPasswordBtn');
+    this.passwordStatusMsg = document.getElementById('passwordStatusMsg');
+    this.passwordModal = document.getElementById('passwordModal');
+    this.passwordModalInput = document.getElementById('passwordModalInput');
+    this.passwordModalSubmit = document.getElementById('passwordModalSubmit');
+    this.passwordModalCancel = document.getElementById('passwordModalCancel');
+    this.passwordModalError = document.getElementById('passwordModalError');
 
     this.spinDurationInput = document.getElementById('spinDuration');
     this.durationValue = document.getElementById('durationValue');
@@ -179,6 +196,9 @@ class WinnerApp {
         this.isPanelCollapsed = true;
       }
 
+      // Password settings
+      this.panelPassword = localStorage.getItem('draw_panel_password') || '';
+
       // Celebration Settings
       const savedCelStyle = localStorage.getItem('draw_celebration_style');
       if (savedCelStyle) {
@@ -275,13 +295,15 @@ class WinnerApp {
       });
     }
 
-    // Collapsible Panel Toggle with Hamburger Icon
+    // Collapsible Panel Toggle — with Password Gate
     if (this.togglePanelBtn) {
       this.togglePanelBtn.addEventListener('click', () => {
-        this.isPanelCollapsed = !this.isPanelCollapsed;
-        this.applyPanelState();
-        this.saveState();
-        setTimeout(() => this.wheel.resize(), 360);
+        if (this.isPanelCollapsed && this.panelPassword) {
+          // Panel is closed and password is set — show password prompt
+          this.showPasswordModal();
+        } else {
+          this.togglePanel();
+        }
       });
     }
 
@@ -319,13 +341,25 @@ class WinnerApp {
         if (prizes.length > 0) {
           this.prizesList = prizes;
           this.names = [...prizes];
-          this.isPrizeMode = true; // Enable prize mode — no exclusion after win
+          this.isPrizeMode = true;
+          // Reset weights to equal for all prizes
+          this.prizeWeights = prizes.map(() => 10);
           if (this.namesTextarea) this.namesTextarea.value = this.names.join('\n');
           this.wheel.setItems(this.names);
+          this.renderWeightsEditor();
           this.updateUI();
           this.saveState();
           alert('تم شحن قائمة الجوائز كقطاعات في العجلة بنجاح 🎡\n\n(وضع الجوائز: لن يتم استبعاد الجائزة بعد السحب)');
         }
+      });
+    }
+
+    // Reset Weights Button
+    if (this.resetWeightsBtn) {
+      this.resetWeightsBtn.addEventListener('click', () => {
+        this.prizeWeights = this.names.map(() => 10);
+        this.renderWeightsEditor();
+        this.saveState();
       });
     }
 
@@ -540,6 +574,59 @@ class WinnerApp {
     }
   }
 
+  togglePanel() {
+    this.isPanelCollapsed = !this.isPanelCollapsed;
+    this.applyPanelState();
+    this.saveState();
+    setTimeout(() => this.wheel.resize(), 360);
+  }
+
+  // --- Password Gate Methods ---
+
+  showPasswordModal() {
+    if (!this.passwordModal) return;
+    if (this.passwordModalInput) this.passwordModalInput.value = '';
+    if (this.passwordModalError) this.passwordModalError.style.display = 'none';
+    this.passwordModal.showModal();
+    setTimeout(() => { if (this.passwordModalInput) this.passwordModalInput.focus(); }, 80);
+  }
+
+  submitPasswordModal() {
+    const entered = this.passwordModalInput ? this.passwordModalInput.value : '';
+    if (entered === this.panelPassword) {
+      if (this.passwordModal && this.passwordModal.open) this.passwordModal.close();
+      if (this.passwordModalInput) this.passwordModalInput.value = '';
+      if (this.passwordModalError) this.passwordModalError.style.display = 'none';
+      this.togglePanel();
+    } else {
+      if (this.passwordModalError) {
+        this.passwordModalError.style.display = 'block';
+        this.passwordModalError.textContent = '⚠️ كلمة السر غير صحيحة!';
+      }
+      if (this.passwordModalInput) {
+        this.passwordModalInput.value = '';
+        this.passwordModalInput.focus();
+      }
+    }
+  }
+
+  updatePasswordStatus(msg = null, type = null) {
+    if (!this.passwordStatusMsg) return;
+    if (msg) {
+      this.passwordStatusMsg.textContent = msg;
+      this.passwordStatusMsg.style.color = type === 'success' ? '#10b981' : type === 'error' ? '#f43f5e' : 'var(--text-muted)';
+    } else {
+      // Show current status
+      if (this.panelPassword) {
+        this.passwordStatusMsg.textContent = '🔐 اللوحة محمية بكلمة سر فعّالة';
+        this.passwordStatusMsg.style.color = '#fbbf24';
+      } else {
+        this.passwordStatusMsg.textContent = '🔓 لا توجد كلمة سر - اللوحة مفتوحة للجميع';
+        this.passwordStatusMsg.style.color = 'var(--text-muted)';
+      }
+    }
+  }
+
   setSpinDuration(seconds) {
     this.duration = seconds;
     if (this.spinDurationInput) this.spinDurationInput.value = seconds;
@@ -559,6 +646,97 @@ class WinnerApp {
       }
     });
   }
+
+  // ------ Prize Weights Editor ------
+
+  renderWeightsEditor() {
+    if (!this.prizeWeightsSection || !this.prizeWeightsList) return;
+
+    if (!this.isPrizeMode || this.names.length === 0) {
+      this.prizeWeightsSection.style.display = 'none';
+      if (this.prizeWeightsEmptyMsg) this.prizeWeightsEmptyMsg.style.display = 'flex';
+      return;
+    }
+
+    if (this.prizeWeightsEmptyMsg) this.prizeWeightsEmptyMsg.style.display = 'none';
+    this.prizeWeightsSection.style.display = 'flex';
+
+    const totalWeight = this.prizeWeights.reduce((s, w) => s + (Number(w) || 0), 0);
+
+    this.prizeWeightsList.innerHTML = this.names.map((name, idx) => {
+      const w = Number(this.prizeWeights[idx]) || 10;
+      const pct = totalWeight > 0 ? ((w / totalWeight) * 100).toFixed(1) : '0.0';
+      return `
+        <div class="weight-row" data-idx="${idx}">
+          <div class="weight-row-top">
+            <div class="weight-prize-label" title="${name}">${name}</div>
+            <span class="weight-pct" data-idx="${idx}">${pct}%</span>
+          </div>
+          <div class="weight-slider-row">
+            <input
+              type="range"
+              class="weight-slider"
+              data-idx="${idx}"
+              value="${w}"
+              min="0"
+              max="100"
+              step="1"
+            />
+            <span class="weight-value-badge" data-idx="${idx}">${w}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Bind slider events
+    this.prizeWeightsList.querySelectorAll('.weight-slider').forEach(slider => {
+      // Set initial fill gradient
+      slider.style.setProperty('--slider-pct', `${slider.value}%`);
+
+      slider.addEventListener('input', (e) => {
+        const idx = parseInt(e.target.dataset.idx);
+        const val = parseInt(e.target.value) || 0;
+        this.prizeWeights[idx] = val;
+
+        // Update slider fill gradient
+        e.target.style.setProperty('--slider-pct', `${val}%`);
+
+        // Update badge value
+        const badge = this.prizeWeightsList.querySelector(`.weight-value-badge[data-idx="${idx}"]`);
+        if (badge) badge.textContent = val;
+
+        // Update all percentages live
+        this.refreshWeightPcts();
+        this.saveState();
+      });
+    });
+  }
+
+
+  refreshWeightPcts() {
+    const totalWeight = this.prizeWeights.reduce((s, w) => s + (Number(w) || 0), 0);
+    this.names.forEach((_, idx) => {
+      const w = Number(this.prizeWeights[idx]) || 0;
+      const pct = totalWeight > 0 ? `${((w / totalWeight) * 100).toFixed(1)}%` : '0.0%';
+      const pctEl = this.prizeWeightsList.querySelector(`.weight-pct[data-idx="${idx}"]`);
+      if (pctEl) pctEl.textContent = pct;
+    });
+  }
+
+  // Weighted random index selection
+  weightedRandomIndex() {
+    const weights = this.prizeWeights.map(w => Math.max(0, Number(w) || 0));
+    const total = weights.reduce((s, w) => s + w, 0);
+    if (total === 0) return Math.floor(Math.random() * this.names.length); // fallback uniform
+    let r = Math.random() * total;
+    for (let i = 0; i < weights.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return i;
+    }
+    return weights.length - 1;
+  }
+
+  // ------ End Prize Weights Editor ------
 
   excludeWinner() {
     if (this.lastWinnerIndex !== -1 && this.lastWinnerIndex < this.names.length) {
@@ -593,11 +771,15 @@ class WinnerApp {
     if (!this.names.length || this.wheel.isSpinning) return;
 
     soundManager.init();
-    soundManager.startSpinDrumroll(); // Start suspenseful drumroll sound!
+    soundManager.startSpinDrumroll();
 
     if (this.spinBtn) this.spinBtn.disabled = true;
 
-    const winningIndex = Math.floor(Math.random() * this.names.length);
+    // Use weighted random in prize mode, uniform random otherwise
+    const winningIndex = this.isPrizeMode
+      ? this.weightedRandomIndex()
+      : Math.floor(Math.random() * this.names.length);
+
     const totalRounds = Math.max(3, Math.floor(this.duration * 1.3));
     this.wheel.spinToWinner(winningIndex, totalRounds);
   }
@@ -638,9 +820,12 @@ class WinnerApp {
       }
     }
 
-    // In prize mode: hide exclude button (prizes stay on wheel)
+    // In prize mode: hide both exclude & keep buttons (prizes always stay on wheel)
     if (this.excludeWinnerBtn) {
       this.excludeWinnerBtn.style.display = this.isPrizeMode ? 'none' : '';
+    }
+    if (this.keepWinnerBtn) {
+      this.keepWinnerBtn.style.display = this.isPrizeMode ? 'none' : '';
     }
 
     if (this.winnerModal) this.winnerModal.showModal();

@@ -52,6 +52,9 @@ export class WheelRenderer {
     this.lastSectorIndex = -1;
     this.animId = null;
 
+    // Build initial color map (no adjacent repeats)
+    this.colorMap = this.buildColorMap(this.items.length, this.palette);
+
     this.initResizeObserver();
   }
 
@@ -67,12 +70,47 @@ export class WheelRenderer {
 
   setItems(items) {
     this.items = items;
+    this.colorMap = this.buildColorMap(items.length, this.palette);
     this.draw();
+  }
+
+  /**
+   * Build a color index array ensuring:
+   * 1. No two adjacent slices share the same color.
+   * 2. Colors are spread as evenly as possible across the whole wheel.
+   */
+  buildColorMap(count, palette) {
+    if (count === 0) return [];
+    const n = palette.length;
+    const map = new Array(count);
+
+    // For small counts just pick evenly-spaced indices
+    for (let i = 0; i < count; i++) {
+      // Spread colors by interleaving: step through palette with a stride
+      // that is coprime to n so every color is used before any repeats
+      const stride = n <= 2 ? 1 : Math.ceil(n / 2);
+      let candidate = (i * stride) % n;
+
+      // Ensure no clash with the previous slice
+      if (i > 0 && candidate === map[i - 1]) {
+        candidate = (candidate + 1) % n;
+      }
+      // Ensure no clash with the first slice (last slice wraps around)
+      if (i === count - 1 && count > 2 && candidate === map[0]) {
+        candidate = (candidate + 1) % n;
+        // Still no clash with previous
+        if (candidate === map[i - 1]) candidate = (candidate + 1) % n;
+      }
+
+      map[i] = candidate;
+    }
+    return map;
   }
 
   setPalette(paletteName) {
     if (PALETTES[paletteName]) {
       this.palette = PALETTES[paletteName];
+      this.colorMap = this.buildColorMap(this.items.length, this.palette);
       this.draw();
     }
   }
@@ -84,6 +122,7 @@ export class WheelRenderer {
     } else {
       this.palette = PALETTES.vibrant;
     }
+    this.colorMap = this.buildColorMap(this.items.length, this.palette);
     this.draw();
   }
 
@@ -108,6 +147,9 @@ export class WheelRenderer {
     this.displaySize = size;
     this.center = size / 2;
     this.radius = (size / 2) - Math.max(18, size * 0.045);
+
+    // Rebuild colorMap in case palette changed
+    this.colorMap = this.buildColorMap(this.items.length, this.palette);
 
     this.draw();
   }
@@ -144,7 +186,11 @@ export class WheelRenderer {
     items.forEach((item, index) => {
       const startAngle = index * sliceAngle;
       const endAngle = startAngle + sliceAngle;
-      const colorObj = palette[index % palette.length];
+      // Use colorMap for no-repeat guarantee; fall back to modulo if not ready
+      const colorIdx = (this.colorMap && this.colorMap.length === items.length)
+        ? this.colorMap[index]
+        : index % palette.length;
+      const colorObj = palette[colorIdx];
 
       // Draw Sector Arc
       ctx.beginPath();

@@ -172,7 +172,10 @@
               <span>📝 الأسماء</span>
             </button>
             <button class="tab-btn" data-tab="contest">
-              <span>🎁 المسابقة والجوائز</span>
+              <span>🎁 الجوائز</span>
+            </button>
+            <button class="tab-btn" data-tab="weights">
+              <span>⚖️ الأوزان</span>
             </button>
             <button class="tab-btn" data-tab="winners">
               <span>🏆 الفائزون</span>
@@ -253,18 +256,37 @@
               </div>
 
               <div class="setting-item flex-fill">
-                <label for="prizesTextarea">أو أدخل قائمة جوائز (في حال أردت أن تكون قطاعات العجلة نفسها جوائز):</label>
+                <label for="prizesTextarea">قائمة الجوائز كقطاعات في العجلة (كل جائزة في سطر):</label>
                 <textarea 
                   id="prizesTextarea" 
                   class="names-textarea" 
-                  placeholder="أدخل قائمة الجوائز هنا إن أردت تحويل العجلة لعجلة جوائز...&#10;جائزة بكل سطر"
+                  placeholder="أدخل قائمة الجوائز هنا...&#10;جائزة بكل سطر&#10;مثال:&#10;عازل حراري كامل 🚗&#10;حماية نانو سيراميك 🛡️&#10;تظليل زجاج أمامي 🚘"
                 ></textarea>
-                <button id="loadPrizesToWheelBtn" class="btn btn-outline btn-full">
-                  🎡 شحن قائمة الجوائز هذه كقطاعات في العجلة
+                <button id="loadPrizesToWheelBtn" class="btn btn-success btn-full">
+                  🎡 تحميل الجوائز إلى العجلة (تفعيل وضع الجوائز)
                 </button>
               </div>
             </div>
           </div>
+
+          <!-- Tab Content: Prize Weights (separate tab) -->
+          <div id="tab-weights" class="tab-content">
+            <div class="panel-block">
+              <div id="prizeWeightsEmptyMsg" class="weights-empty-msg">
+                <div class="weights-empty-icon">⚖️</div>
+                <p>قم بتحميل قائمة الجوائز إلى العجلة أولاً من تبويب <strong>🎁 الجوائز</strong> لتظهر هنا أوزان كل جائزة.</p>
+              </div>
+              <div id="prizeWeightsSection" style="display:none; flex-direction:column; gap:0.6rem;">
+                <div class="label-row">
+                  <span>⚖️ نسبة فوز كل جائزة:</span>
+                  <button id="resetWeightsBtn" class="btn btn-xs btn-outline">تساوي الكل 🔄</button>
+                </div>
+                <p class="weights-hint">كلما زادت النقاط زادت احتمالية ظهور الجائزة. النسبة الفعلية تُحدَّث تلقائياً.</p>
+                <div id="prizeWeightsList" class="prize-weights-list"></div>
+              </div>
+            </div>
+          </div>
+
 
           <!-- Tab Content 3: Winners History -->
           <div id="tab-winners" class="tab-content">
@@ -353,6 +375,23 @@
                 </label>
               </div>
 
+              <!-- Panel Password Lock -->
+              <div class="setting-item">
+                <label>🔒 كلمة سر لوحة التحكم (Panel Password Lock):</label>
+                <div class="password-set-row">
+                  <input
+                    type="password"
+                    id="panelPasswordInput"
+                    class="text-input"
+                    placeholder="أدخل كلمة مرور جديدة..."
+                    autocomplete="new-password"
+                  />
+                  <button id="savePanelPasswordBtn" class="btn btn-success">حفظ 🔐</button>
+                  <button id="clearPanelPasswordBtn" class="btn btn-danger">إلغاء 🔓</button>
+                </div>
+                <p id="passwordStatusMsg" class="weights-hint" style="margin-top:0.3rem;"></p>
+              </div>
+
               <!-- Official Company Contact Card -->
               <div class="company-footer-card">
                 <div class="cf-title">🏢 هافركامب الكويت — Haverkamp Kuwait</div>
@@ -370,6 +409,27 @@
         </aside>
       </main>
     </div>
+
+    <!-- Password Dialog Modal -->
+    <dialog id="passwordModal" class="password-modal">
+      <div class="password-modal-content">
+        <div class="pw-icon">🔒</div>
+        <h3 class="pw-title">لوحة التحكم محمية</h3>
+        <p class="pw-subtitle">أدخل كلمة السر للوصول إلى لوحة التحكم</p>
+        <input
+          type="password"
+          id="passwordModalInput"
+          class="pw-input"
+          placeholder="كلمة السر..."
+          autocomplete="current-password"
+        />
+        <p id="passwordModalError" class="pw-error" style="display:none;">⚠️ كلمة السر غير صحيحة!</p>
+        <div class="pw-actions">
+          <button id="passwordModalSubmit" class="btn btn-success btn-lg">دخول 🔓</button>
+          <button id="passwordModalCancel" class="btn btn-ghost btn-lg">إلغاء</button>
+        </div>
+      </div>
+    </dialog>
 
     <!-- Winner Dialog Modal -->
     <dialog id="winnerModal" class="winner-modal">
