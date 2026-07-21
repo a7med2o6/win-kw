@@ -93,6 +93,7 @@ class AdminApp {
     this.prizeWeightsList = document.getElementById("prizeWeightsList");
     this.prizeWeightsEmptyMsg = document.getElementById("prizeWeightsEmptyMsg");
     this.resetWeightsBtn = document.getElementById("resetWeightsBtn");
+    this.jackpotWeightsBtn = document.getElementById("jackpotWeightsBtn");
 
     this.panelPasswordInput = document.getElementById("panelPasswordInput");
     this.savePanelPasswordBtn = document.getElementById("savePanelPasswordBtn");
@@ -424,6 +425,14 @@ class AdminApp {
       });
     }
 
+    if (this.jackpotWeightsBtn) {
+      this.jackpotWeightsBtn.addEventListener("click", () => {
+        this.prizeWeights = this.names.map((_, i) => (i === 0 ? 50 : 5));
+        this.renderWeightsEditor();
+        this.saveState();
+      });
+    }
+
     // Textarea Changes
     if (this.namesTextarea) {
       this.namesTextarea.addEventListener("input", () => {
@@ -643,12 +652,21 @@ class AdminApp {
         const w = Number(this.prizeWeights[idx]) || 10;
         const pct = totalWeight > 0 ? ((w / totalWeight) * 100).toFixed(1) : "0.0";
         return `
-        <div class="weight-row" data-idx="${idx}">
-          <div class="weight-row-top">
-            <div class="weight-prize-label" title="${name}">${name}</div>
-            <span class="weight-pct" data-idx="${idx}">${pct}%</span>
+        <div class="weight-card" data-idx="${idx}">
+          <div class="weight-card-header">
+            <div class="weight-title-group">
+              <span class="weight-index-badge">#${idx + 1}</span>
+              <span class="weight-prize-title" title="${name}">${name}</span>
+            </div>
+            <div class="weight-pct-pill" data-idx="${idx}">${pct}%</div>
           </div>
-          <div class="weight-slider-row">
+
+          <div class="weight-bar-bg">
+            <div class="weight-bar-fill" data-idx="${idx}" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="weight-card-controls">
+            <button class="btn-weight-step step-minus" data-idx="${idx}" title="-5">-5</button>
             <input
               type="range"
               class="weight-slider"
@@ -658,38 +676,81 @@ class AdminApp {
               max="100"
               step="1"
             />
-            <span class="weight-value-badge" data-idx="${idx}">${w}</span>
+            <button class="btn-weight-step step-plus" data-idx="${idx}" title="+5">+5</button>
+            <input
+              type="number"
+              class="weight-number-input"
+              data-idx="${idx}"
+              value="${w}"
+              min="0"
+              max="100"
+            />
           </div>
         </div>
       `;
       })
       .join("");
 
+    // Bind slider input
     this.prizeWeightsList.querySelectorAll(".weight-slider").forEach((slider) => {
       slider.style.setProperty("--slider-pct", `${slider.value}%`);
-
       slider.addEventListener("input", (e) => {
-        const idx = parseInt(e.target.dataset.idx);
-        const val = parseInt(e.target.value) || 0;
-        this.prizeWeights[idx] = val;
-
-        e.target.style.setProperty("--slider-pct", `${val}%`);
-        const badge = this.prizeWeightsList.querySelector(`.weight-value-badge[data-idx="${idx}"]`);
-        if (badge) badge.textContent = val;
-
-        this.refreshWeightPcts();
-        this.saveState();
+        const idx = parseInt(e.target.dataset.idx, 10);
+        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+        this.updateSingleWeight(idx, val);
       });
     });
+
+    // Bind direct number input
+    this.prizeWeightsList.querySelectorAll(".weight-number-input").forEach((numInput) => {
+      numInput.addEventListener("input", (e) => {
+        const idx = parseInt(e.target.dataset.idx, 10);
+        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+        this.updateSingleWeight(idx, val);
+      });
+    });
+
+    // Bind minus (-5) and plus (+5) buttons
+    this.prizeWeightsList.querySelectorAll(".btn-weight-step").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        const current = Number(this.prizeWeights[idx]) || 0;
+        const diff = btn.classList.contains("step-plus") ? 5 : -5;
+        const val = Math.max(0, Math.min(100, current + diff));
+        this.updateSingleWeight(idx, val);
+      });
+    });
+  }
+
+  updateSingleWeight(idx, val) {
+    this.prizeWeights[idx] = val;
+
+    const slider = this.prizeWeightsList.querySelector(`.weight-slider[data-idx="${idx}"]`);
+    if (slider) {
+      slider.value = val;
+      slider.style.setProperty("--slider-pct", `${val}%`);
+    }
+
+    const numInput = this.prizeWeightsList.querySelector(`.weight-number-input[data-idx="${idx}"]`);
+    if (numInput && document.activeElement !== numInput) {
+      numInput.value = val;
+    }
+
+    this.refreshWeightPcts();
+    this.saveState();
   }
 
   refreshWeightPcts() {
     const totalWeight = this.prizeWeights.reduce((s, w) => s + (Number(w) || 0), 0);
     this.names.forEach((_, idx) => {
       const w = Number(this.prizeWeights[idx]) || 0;
-      const pct = totalWeight > 0 ? `${((w / totalWeight) * 100).toFixed(1)}%` : "0.0%";
-      const pctEl = this.prizeWeightsList.querySelector(`.weight-pct[data-idx="${idx}"]`);
-      if (pctEl) pctEl.textContent = pct;
+      const pctVal = totalWeight > 0 ? ((w / totalWeight) * 100).toFixed(1) : "0.0";
+
+      const pctPill = this.prizeWeightsList.querySelector(`.weight-pct-pill[data-idx="${idx}"]`);
+      if (pctPill) pctPill.textContent = `${pctVal}%`;
+
+      const barFill = this.prizeWeightsList.querySelector(`.weight-bar-fill[data-idx="${idx}"]`);
+      if (barFill) barFill.style.width = `${pctVal}%`;
     });
   }
 

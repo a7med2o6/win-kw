@@ -172,11 +172,14 @@
               </p>
             </div>
             <div id="prizeWeightsSection" style="display:none; flex-direction:column; gap:0.6rem;">
-              <div class="label-row">
-                <span>⚖️ نسبة فوز كل جائزة:</span>
-                <button id="resetWeightsBtn" class="btn btn-xs btn-outline">تساوي الكل 🔄</button>
+              <div class="label-row weights-quick-presets">
+                <span>⚖️ نسبة وتوزيع أوزان الفوز:</span>
+                <div class="weights-preset-btns">
+                  <button id="resetWeightsBtn" class="btn btn-xs btn-outline">تساوي الكل ⚖️</button>
+                  <button id="jackpotWeightsBtn" class="btn btn-xs btn-outline">الجائزة الكبرى 🏆</button>
+                </div>
               </div>
-              <p class="weights-hint">كلما زادت النقاط زادت احتمالية ظهور الجائزة. النسبة الفعلية تُحدَّث تلقائياً.</p>
+              <p class="weights-hint">اضغط على ➕ أو ➖ أو حرك المؤشر أو اكتب الرقم مباشرة لتعديل احتمال فوز الجائزة.</p>
               <div id="prizeWeightsList" class="prize-weights-list"></div>
             </div>
           </div>
