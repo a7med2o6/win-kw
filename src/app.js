@@ -36,6 +36,8 @@ class WinnerApp {
     this.isPanelCollapsed = false;
     this.autoDismissTimer = null;
     this.animTimerId = null;
+    this.celebrationInterval = null;
+    this.celebrationConfetti = null;
 
     this.initDOM();
     this.loadState();
@@ -498,6 +500,15 @@ class WinnerApp {
   closeWinnerModal() {
     if (this.autoDismissTimer) clearTimeout(this.autoDismissTimer);
     if (this.animTimerId) clearInterval(this.animTimerId);
+    if (this.celebrationInterval) {
+      clearInterval(this.celebrationInterval);
+      this.celebrationInterval = null;
+    }
+    if (this.celebrationConfetti) {
+      try {
+        this.celebrationConfetti.reset();
+      } catch (e) {}
+    }
 
     if (this.winnerModal && this.winnerModal.open) {
       this.winnerModal.close();
@@ -546,7 +557,7 @@ class WinnerApp {
 
     if (this.winnerModal) this.winnerModal.showModal();
 
-    // Fire Full-Screen Top-Layer Celebration Confetti & Fireworks across 100vw Laptop Viewport!
+    // Fire Full-Screen Top-Layer Celebration Confetti & Fireworks every single win!
     this.fireGrandCelebration();
 
     // 10 Seconds Auto-Dismiss Countdown Bar
@@ -586,11 +597,23 @@ class WinnerApp {
     modalCanvas.width = window.innerWidth * (window.devicePixelRatio || 1);
     modalCanvas.height = window.innerHeight * (window.devicePixelRatio || 1);
 
-    const myConfetti = confetti.create(modalCanvas, {
-      resize: true,
-      useWorker: true
-    });
+    if (this.celebrationInterval) {
+      clearInterval(this.celebrationInterval);
+      this.celebrationInterval = null;
+    }
 
+    if (!this.celebrationConfetti) {
+      this.celebrationConfetti = confetti.create(modalCanvas, {
+        resize: true,
+        useWorker: true
+      });
+    } else {
+      try {
+        this.celebrationConfetti.reset();
+      } catch (e) {}
+    }
+
+    const myConfetti = this.celebrationConfetti;
     const duration = 5 * 1000;
     const animationEnd = Date.now() + duration;
 
@@ -605,11 +628,15 @@ class WinnerApp {
     });
 
     // 2. Full-Screen Side Cannons & Realistic Firework Rocket Sky Bursts
-    const interval = setInterval(() => {
+    this.celebrationInterval = setInterval(() => {
       const timeLeft = animationEnd - Date.now();
 
       if (timeLeft <= 0) {
-        return clearInterval(interval);
+        if (this.celebrationInterval) {
+          clearInterval(this.celebrationInterval);
+          this.celebrationInterval = null;
+        }
+        return;
       }
 
       // Side Cannon Left
