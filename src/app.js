@@ -45,7 +45,8 @@ class WinnerApp {
     this.isPrizeMode = false;
     this.prizeWeights = [];
     this.styleMode = "vibrant";
-    this.contestTitle = "توقع نتيجة مباراة إسبانيا والأرجنتين";
+    this.contestTitleNames = "سحب عشوائي للعملاء";
+    this.contestTitlePrizes = "عجلة الجوائز الفورية";
     this.prizeTitle = "عازل حراري";
     this.prizesList = [...PRESETS.prizes];
     this.lastWinner = null;
@@ -70,6 +71,12 @@ class WinnerApp {
     this.bindEvents();
     this.updateUI();
     this.listenForRemoteUpdates();
+  }
+
+  get contestTitle() {
+    return this.isPrizeMode
+      ? (this.contestTitlePrizes || "عجلة الجوائز الفورية")
+      : (this.contestTitleNames || "سحب عشوائي للعملاء");
   }
 
   initDOM() {
@@ -156,9 +163,17 @@ class WinnerApp {
         this.autoRemove = savedAutoRemove === "true";
       }
 
-      const savedContestTitle = localStorage.getItem("draw_contest_title");
-      if (savedContestTitle) {
-        this.contestTitle = savedContestTitle;
+      const savedNamesTitle = localStorage.getItem("draw_contest_title_names");
+      const savedOldTitle = localStorage.getItem("draw_contest_title");
+      if (savedNamesTitle) {
+        this.contestTitleNames = savedNamesTitle;
+      } else if (savedOldTitle) {
+        this.contestTitleNames = savedOldTitle;
+      }
+
+      const savedPrizesTitle = localStorage.getItem("draw_contest_title_prizes");
+      if (savedPrizesTitle) {
+        this.contestTitlePrizes = savedPrizesTitle;
       }
 
       const savedPrizeTitle = localStorage.getItem("draw_single_prize");
