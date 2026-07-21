@@ -115,6 +115,10 @@ class AdminApp {
     this.updatePrizeBtn = document.getElementById("updatePrizeBtn");
     this.prizesTextarea = document.getElementById("prizesTextarea");
     this.loadPrizesToWheelBtn = document.getElementById("loadPrizesToWheelBtn");
+
+    this.currentModeBadge = document.getElementById("currentModeBadge");
+    this.setNamesModeBtn = document.getElementById("setNamesModeBtn");
+    this.setPrizesModeBtn = document.getElementById("setPrizesModeBtn");
   }
 
   checkPasswordAuth() {
@@ -584,6 +588,28 @@ class AdminApp {
       });
     }
 
+    // Mode Switcher Controls
+    if (this.setNamesModeBtn) {
+      this.setNamesModeBtn.addEventListener("click", () => {
+        this.isPrizeMode = false;
+        this.updateModeUI();
+        this.renderWeightsEditor();
+        this.saveState();
+      });
+    }
+
+    if (this.setPrizesModeBtn) {
+      this.setPrizesModeBtn.addEventListener("click", () => {
+        this.isPrizeMode = true;
+        if (this.prizesList.length > 0) {
+          this.names = [...this.prizesList];
+        }
+        this.updateModeUI();
+        this.renderWeightsEditor();
+        this.saveState();
+      });
+    }
+
     if (this.exportWinnersBtn) {
       this.exportWinnersBtn.addEventListener("click", () => {
         const content = this.winners
@@ -816,7 +842,26 @@ class AdminApp {
     if (this.winnersCountBadge) this.winnersCountBadge.textContent = this.winners.length;
   }
 
+  updateModeUI() {
+    if (this.isPrizeMode) {
+      if (this.currentModeBadge) {
+        this.currentModeBadge.textContent = "🎁 سحب الجوائز الفورية";
+        this.currentModeBadge.className = "mode-badge badge-prizes";
+      }
+      if (this.setNamesModeBtn) this.setNamesModeBtn.classList.remove("active-mode");
+      if (this.setPrizesModeBtn) this.setPrizesModeBtn.classList.add("active-mode");
+    } else {
+      if (this.currentModeBadge) {
+        this.currentModeBadge.textContent = "👥 سحب أسماء المشاركين";
+        this.currentModeBadge.className = "mode-badge badge-names";
+      }
+      if (this.setNamesModeBtn) this.setNamesModeBtn.classList.add("active-mode");
+      if (this.setPrizesModeBtn) this.setPrizesModeBtn.classList.remove("active-mode");
+    }
+  }
+
   updateUI() {
+    this.updateModeUI();
     this.renderWinners();
     this.updateBadges();
   }

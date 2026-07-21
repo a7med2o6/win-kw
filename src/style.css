@@ -1516,6 +1516,71 @@ dialog.password-modal::backdrop {
   flex: 1;
 }
 
+/* Mode Switcher Banner Card */
+.mode-switch-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 0.85rem;
+  padding: 0.65rem 1rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.mode-switch-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.mode-switch-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.mode-badge {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 0.2rem 0.65rem;
+  border-radius: 1rem;
+}
+
+.badge-names {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.badge-prizes {
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--accent-gold);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.mode-switch-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mode-switch-btns .btn {
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mode-switch-btns .active-mode {
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+
 .admin-textarea {
   min-height: 260px;
 }

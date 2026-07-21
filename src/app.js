@@ -77,6 +77,8 @@ class WinnerApp {
     this.spinBtn = document.getElementById("spinBtn");
     this.namesCountBadge = document.getElementById("namesCountBadge");
     this.winnersCountBadge = document.getElementById("winnersCountBadge");
+    this.wheelStats = document.querySelector(".wheel-stats");
+    this.miniWinnersBar = document.getElementById("miniWinnersBar");
     this.miniWinnersPills = document.getElementById("miniWinnersPills");
 
     this.soundToggleBtn = document.getElementById("soundToggleBtn");
@@ -717,6 +719,15 @@ class WinnerApp {
 
     if (this.headerMainTitle) {
       this.headerMainTitle.textContent = `برنامج سحب الفائزين لمسابقات هافركامب`;
+    }
+
+    // In Prize mode: Hide participants & winners count badges and live winners ribbon
+    if (this.isPrizeMode) {
+      if (this.wheelStats) this.wheelStats.style.display = "none";
+      if (this.miniWinnersBar) this.miniWinnersBar.style.display = "none";
+    } else {
+      if (this.wheelStats) this.wheelStats.style.display = "flex";
+      if (this.miniWinnersBar) this.miniWinnersBar.style.display = "flex";
     }
 
     this.renderWinners();

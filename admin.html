@@ -76,6 +76,22 @@
     <main id="adminMainContent" class="admin-main-content">
       <div class="panel-section admin-panel-full">
 
+        <!-- Mode Switcher Banner -->
+        <div class="mode-switch-card">
+          <div class="mode-switch-info">
+            <span class="mode-switch-label">⚙️ وضع السحب النشط حالياً:</span>
+            <span id="currentModeBadge" class="mode-badge badge-names">👥 سحب أسماء المشاركين</span>
+          </div>
+          <div class="mode-switch-btns">
+            <button id="setNamesModeBtn" class="btn btn-sm btn-outline active-mode" title="تفعيل وضع سحب أسماء المشاركين">
+              👥 سحب أسماء المشاركين
+            </button>
+            <button id="setPrizesModeBtn" class="btn btn-sm btn-outline" title="تفعيل وضع سحب الجوائز الفورية">
+              🎁 سحب الجوائز الفورية
+            </button>
+          </div>
+        </div>
+
         <div class="tabs-header">
           <button class="tab-btn active" data-tab="names">
             <span>📝 الأسماء (<strong id="namesCountBadge">0</strong>)</span>
