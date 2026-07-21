@@ -219,7 +219,7 @@ canvas#wheelCanvas {
   object-fit: contain;
 }
 
-/* Luxury Center Spin Button with Official Haverkamp Logo */
+/* Luxury Center Spin Button with Official Pure White Haverkamp Logo */
 .btn-spin {
   position: absolute;
   top: 50%;
@@ -229,8 +229,8 @@ canvas#wheelCanvas {
   height: clamp(62px, 12.5vw, 82px);
   border-radius: 50%;
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  border: 3px solid var(--accent-gold);
-  box-shadow: 0 0 25px rgba(251, 191, 36, 0.4), 0 8px 25px rgba(0, 0, 0, 0.6);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.3), 0 8px 25px rgba(0, 0, 0, 0.6);
   cursor: pointer;
   z-index: 10;
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -241,8 +241,8 @@ canvas#wheelCanvas {
 
 .btn-spin:hover {
   transform: translate(-50%, -50%) scale(1.1);
-  border-color: #ffffff;
-  box-shadow: 0 0 35px rgba(251, 191, 36, 0.7), 0 10px 30px rgba(0, 0, 0, 0.7);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 35px rgba(56, 189, 248, 0.6), 0 10px 30px rgba(0, 0, 0, 0.7);
 }
 
 .btn-spin:active {
@@ -266,7 +266,7 @@ canvas#wheelCanvas {
 }
 
 .spin-logo-svg {
-  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.8));
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
   transition: transform 0.3s ease;
 }
 
@@ -279,7 +279,7 @@ canvas#wheelCanvas {
   font-size: clamp(0.725rem, 1.7vw, 0.85rem);
   letter-spacing: -0.2px;
   line-height: 1;
-  color: var(--accent-gold);
+  color: #ffffff;
 }
 
 .wheel-stats {
