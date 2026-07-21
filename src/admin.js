@@ -208,7 +208,7 @@ class AdminApp {
         }
       }
 
-      this.panelPassword = localStorage.getItem("draw_panel_password") || "";
+      this.panelPassword = localStorage.getItem("draw_panel_password") || "@Hh122123";
 
       const savedCelStyle = localStorage.getItem("draw_celebration_style");
       if (savedCelStyle) {
@@ -351,15 +351,13 @@ class AdminApp {
 
     if (this.clearPanelPasswordBtn) {
       this.clearPanelPasswordBtn.addEventListener("click", () => {
-        this.panelPassword = "";
+        this.panelPassword = "@Hh122123";
         try {
           localStorage.removeItem("draw_panel_password");
-          sessionStorage.removeItem("admin_unlocked");
         } catch (e) {}
         if (this.panelPasswordInput) this.panelPasswordInput.value = "";
         this.updatePasswordStatus();
-        if (this.adminLogoutBtn) this.adminLogoutBtn.style.display = "none";
-        alert("تم مسح كلمة سر اللوحة — أصبحت مفتوحة للجميع 🔓");
+        alert("تم إعادة كلمة السر إلى الافتراضية الثابتة (@Hh122123) 🔐");
       });
     }
 
@@ -595,9 +593,12 @@ class AdminApp {
 
   updatePasswordStatus() {
     if (!this.passwordStatusMsg) return;
-    if (this.panelPassword) {
-      this.passwordStatusMsg.textContent = "🔐 اللوحة محمية بكلمة سر فعّالة";
+    if (this.panelPassword === "@Hh122123") {
+      this.passwordStatusMsg.textContent = "🔐 اللوحة محمية بكلمة السر الافتراضية الثابتة (@Hh122123)";
       this.passwordStatusMsg.style.color = "#fbbf24";
+    } else if (this.panelPassword) {
+      this.passwordStatusMsg.textContent = "🔐 اللوحة محمية بكلمة سر مخصصة";
+      this.passwordStatusMsg.style.color = "#10b981";
     } else {
       this.passwordStatusMsg.textContent = "🔓 لا توجد كلمة سر - اللوحة مفتوحة للجميع";
       this.passwordStatusMsg.style.color = "var(--text-muted)";
