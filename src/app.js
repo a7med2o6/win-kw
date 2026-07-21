@@ -764,8 +764,8 @@ class WinnerApp {
     ctx.fillText(`تاريخ السحب: ${dateStr}`, 540, 975);
 
     ctx.fillStyle = '#38BDF8';
-    ctx.font = '600 24px "Readex Pro", sans-serif';
-    ctx.fillText('haverkampkw-win.com  |  haverkampkw.com  |  +965 51111154', 540, 1020);
+    ctx.font = '600 24px "Readex Pro", "Tajawal", sans-serif';
+    ctx.fillText('📸 instagram.com/haverkampkw  |  🌐 haverkampkw.com  |  📞 +965 51111154', 540, 1020);
 
     // Download Image File
     const imgData = cardCanvas.toDataURL('image/png');
