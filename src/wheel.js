@@ -209,14 +209,14 @@ export class WheelRenderer {
 
     ctx.restore();
 
-    // 4. Center Hub Button Ring
+    // 4. Center Hub Button Ring (Pure White Ring)
     ctx.save();
     ctx.beginPath();
     const hubRadius = Math.max(28, displaySize * 0.075);
     ctx.arc(center, center, hubRadius, 0, Math.PI * 2);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
-    ctx.lineWidth = Math.max(3, displaySize * 0.009);
+    ctx.lineWidth = Math.max(3.5, displaySize * 0.01);
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
     ctx.restore();
@@ -252,13 +252,13 @@ export class WheelRenderer {
     ctx.strokeStyle = '#FFFFFF';
     ctx.stroke();
 
-    // Inner Gold Accent Triangle
+    // Inner White Accent Triangle
     ctx.beginPath();
     ctx.moveTo(0, pointerHeight - 8);
     ctx.lineTo(-pointerWidth / 4, 4);
     ctx.lineTo(pointerWidth / 4, 4);
     ctx.closePath();
-    ctx.fillStyle = '#FBBF24';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
 
     // Top Mounting Pin
