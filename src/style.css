@@ -219,7 +219,7 @@ canvas#wheelCanvas {
   object-fit: contain;
 }
 
-/* Luxury Center Spin Button with Official Pure White Haverkamp Logo */
+/* Clean Static Center Spin Button with Official Pure White Haverkamp Logo */
 .btn-spin {
   position: absolute;
   top: 50%;
@@ -240,7 +240,7 @@ canvas#wheelCanvas {
 }
 
 .btn-spin:hover {
-  transform: translate(-50%, -50%) scale(1.1);
+  transform: translate(-50%, -50%) scale(1.08);
   border-color: var(--accent-cyan);
   box-shadow: 0 0 35px rgba(56, 189, 248, 0.6), 0 10px 30px rgba(0, 0, 0, 0.7);
 }
@@ -267,11 +267,6 @@ canvas#wheelCanvas {
 
 .spin-logo-svg {
   filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
-  transition: transform 0.3s ease;
-}
-
-.btn-spin:hover .spin-logo-svg {
-  transform: rotate(180deg);
 }
 
 .spin-text {
