@@ -1,0 +1,704 @@
+import confetti from 'canvas-confetti';
+import { soundManager } from './audio.js';
+import { WheelRenderer } from './wheel.js';
+
+// Predefined Haverkamp Presets
+const PRESETS = {
+  employees: [
+    'أحمد العتيبي', 'محمد الشمري', 'سارة الهاجري',
+    'عبدالله المطيري', 'فاطمة الدوسري', 'عمر الخالدي',
+    'مريم العزمي', 'خالد الرشيدي', 'ريم السبيعي', 'علي العنزي'
+  ],
+  numbers50: Array.from({ length: 50 }, (_, i) => `كوبون رقم ${i + 1001}`),
+  prizes: [
+    'تظليل حراري كامل للسيارة Haverkamp 🚗',
+    'حماية نانو سيراميك كاملة 🛡️',
+    'قسيمة خصم 50% على خدمات هافركامب 🎟️',
+    'تظليل زجاج أمامي عالي الجودة 🚘',
+    'تلميع وحماية مجانية 🧼',
+    'قسيمة هدية بقيمة 100 د.ك 🛍️'
+  ]
+};
+
+class WinnerApp {
+  constructor() {
+    this.names = [];
+    this.winners = [];
+    this.duration = 5; // seconds
+    this.autoRemove = false;
+    this.styleMode = 'vibrant';
+    this.contestTitle = 'توقع نتيجة مباراة إسبانيا والأرجنتين';
+    this.prizeTitle = 'عازل حراري كامل';
+    this.prizesList = [...PRESETS.prizes];
+    this.lastWinner = null;
+    this.lastWinnerIndex = -1;
+
+    this.isPanelCollapsed = false;
+    this.autoDismissTimer = null;
+    this.animTimerId = null;
+
+    this.initDOM();
+    this.loadState();
+    this.initWheel();
+    this.bindEvents();
+    this.updateUI();
+  }
+
+  initDOM() {
+    this.canvas = document.getElementById('wheelCanvas');
+    this.spinBtn = document.getElementById('spinBtn');
+    this.namesTextarea = document.getElementById('namesTextarea');
+    this.presetSelect = document.getElementById('presetSelect');
+    this.namesCountBadge = document.getElementById('namesCountBadge');
+    this.winnersCountBadge = document.getElementById('winnersCountBadge');
+    this.winnersList = document.getElementById('winnersList');
+
+    this.mainContent = document.getElementById('mainContent');
+    this.panelSection = document.getElementById('panelSection');
+    this.togglePanelBtn = document.getElementById('togglePanelBtn');
+    this.panelToggleIcon = document.getElementById('panelToggleIcon');
+    this.panelToggleText = document.getElementById('panelToggleText');
+
+    this.soundToggleBtn = document.getElementById('soundToggleBtn');
+    this.soundIcon = document.getElementById('soundIcon');
+    this.fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    this.shuffleBtn = document.getElementById('shuffleBtn');
+    this.clearNamesBtn = document.getElementById('clearNamesBtn');
+    this.importFile = document.getElementById('importFile');
+    this.exportNamesBtn = document.getElementById('exportNamesBtn');
+
+    this.clearWinnersBtn = document.getElementById('clearWinnersBtn');
+    this.exportWinnersBtn = document.getElementById('exportWinnersBtn');
+
+    this.spinDurationInput = document.getElementById('spinDuration');
+    this.durationValue = document.getElementById('durationValue');
+    this.wheelStyleSelect = document.getElementById('wheelStyleSelect');
+    this.autoRemoveCheck = document.getElementById('autoRemoveCheck');
+
+    // Contest & Prizes Independent Elements
+    this.contestTitleInput = document.getElementById('contestTitleInput');
+    this.prizeTitleInput = document.getElementById('prizeTitleInput');
+    this.updateTitleBtn = document.getElementById('updateTitleBtn');
+    this.updatePrizeBtn = document.getElementById('updatePrizeBtn');
+    this.prizesTextarea = document.getElementById('prizesTextarea');
+    this.loadPrizesToWheelBtn = document.getElementById('loadPrizesToWheelBtn');
+
+    this.activeContestName = document.getElementById('activeContestName');
+    this.activePrizeName = document.getElementById('activePrizeName');
+    this.activePrizeContainer = document.getElementById('activePrizeContainer');
+    this.headerMainTitle = document.getElementById('headerMainTitle');
+    this.winnerModalTitle = document.getElementById('winnerModalTitle');
+    this.winnerPrizeDisplay = document.getElementById('winnerPrizeDisplay');
+
+    // Winner Modal & Top Layer Canvas
+    this.winnerModal = document.getElementById('winnerModal');
+    this.modalConfettiCanvas = document.getElementById('modalConfettiCanvas');
+    this.closeModalBtn = document.getElementById('closeModalBtn');
+    this.winnerNameDisplay = document.getElementById('winnerNameDisplay');
+    this.excludeWinnerBtn = document.getElementById('excludeWinnerBtn');
+    this.keepWinnerBtn = document.getElementById('keepWinnerBtn');
+    this.timerProgressWrapper = document.getElementById('timerProgressWrapper');
+    this.timerProgressBar = document.getElementById('timerProgressBar');
+  }
+
+  initWheel() {
+    this.wheel = new WheelRenderer(this.canvas, {
+      items: this.names,
+      duration: this.duration * 1000,
+      styleMode: this.styleMode,
+      onWin: (winner, index) => this.handleWin(winner, index)
+    });
+  }
+
+  loadState() {
+    try {
+      const savedNames = localStorage.getItem('draw_names');
+      if (savedNames) {
+        this.names = JSON.parse(savedNames);
+      } else {
+        this.names = [...PRESETS.employees];
+      }
+
+      const savedWinners = localStorage.getItem('draw_winners');
+      if (savedWinners) {
+        this.winners = JSON.parse(savedWinners);
+      }
+
+      const savedDuration = localStorage.getItem('draw_duration');
+      if (savedDuration) {
+        this.duration = parseInt(savedDuration, 10);
+        if (this.spinDurationInput) this.spinDurationInput.value = this.duration;
+        if (this.durationValue) this.durationValue.textContent = this.duration;
+      }
+
+      const savedStyleMode = localStorage.getItem('draw_style');
+      if (savedStyleMode) {
+        this.styleMode = savedStyleMode;
+        if (this.wheelStyleSelect) this.wheelStyleSelect.value = savedStyleMode;
+      }
+
+      const savedAutoRemove = localStorage.getItem('draw_autoremove');
+      if (savedAutoRemove !== null) {
+        this.autoRemove = savedAutoRemove === 'true';
+        if (this.autoRemoveCheck) this.autoRemoveCheck.checked = this.autoRemove;
+      }
+
+      const savedContestTitle = localStorage.getItem('draw_contest_title');
+      if (savedContestTitle) {
+        this.contestTitle = savedContestTitle;
+      }
+
+      const savedPrizeTitle = localStorage.getItem('draw_single_prize');
+      if (savedPrizeTitle !== null) {
+        this.prizeTitle = savedPrizeTitle;
+      }
+
+      const savedPrizes = localStorage.getItem('draw_contest_prizes');
+      if (savedPrizes) {
+        this.prizesList = JSON.parse(savedPrizes);
+      }
+
+      const savedCollapsed = localStorage.getItem('draw_panel_collapsed');
+      if (savedCollapsed === 'true') {
+        this.isPanelCollapsed = true;
+      }
+    } catch (e) {
+      console.warn('Failed loading localStorage:', e);
+      this.names = [...PRESETS.employees];
+    }
+
+    if (this.namesTextarea) {
+      this.namesTextarea.value = this.names.join('\n');
+    }
+    if (this.contestTitleInput) {
+      this.contestTitleInput.value = this.contestTitle;
+    }
+    if (this.prizeTitleInput) {
+      this.prizeTitleInput.value = this.prizeTitle;
+    }
+    if (this.prizesTextarea) {
+      this.prizesTextarea.value = this.prizesList.join('\n');
+    }
+    this.updateSpeedButtons();
+    this.applyPanelState();
+  }
+
+  saveState() {
+    try {
+      localStorage.setItem('draw_names', JSON.stringify(this.names));
+      localStorage.setItem('draw_winners', JSON.stringify(this.winners));
+      localStorage.setItem('draw_duration', this.duration);
+      if (this.wheelStyleSelect) {
+        localStorage.setItem('draw_style', this.wheelStyleSelect.value);
+      }
+      localStorage.setItem('draw_autoremove', this.autoRemove);
+      localStorage.setItem('draw_contest_title', this.contestTitle);
+      localStorage.setItem('draw_single_prize', this.prizeTitle);
+      localStorage.setItem('draw_contest_prizes', JSON.stringify(this.prizesList));
+      localStorage.setItem('draw_panel_collapsed', this.isPanelCollapsed);
+    } catch (e) {
+      console.warn('Failed saving localStorage:', e);
+    }
+  }
+
+  bindEvents() {
+    // Collapsible Panel Toggle with Hamburger Icon
+    if (this.togglePanelBtn) {
+      this.togglePanelBtn.addEventListener('click', () => {
+        this.isPanelCollapsed = !this.isPanelCollapsed;
+        this.applyPanelState();
+        this.saveState();
+        setTimeout(() => this.wheel.resize(), 360);
+      });
+    }
+
+    // Independent Contest Title Update
+    if (this.updateTitleBtn) {
+      this.updateTitleBtn.addEventListener('click', () => {
+        const title = this.contestTitleInput ? this.contestTitleInput.value.trim() : '';
+        if (title) {
+          this.contestTitle = title;
+          this.updateUI();
+          this.saveState();
+          alert('تم تحديث اسم المسابقة بنجاح 📌');
+        }
+      });
+    }
+
+    // Independent Single Prize Update
+    if (this.updatePrizeBtn) {
+      this.updatePrizeBtn.addEventListener('click', () => {
+        const prize = this.prizeTitleInput ? this.prizeTitleInput.value.trim() : '';
+        this.prizeTitle = prize;
+        this.updateUI();
+        this.saveState();
+        alert('تم تحديث اسم الجائزة المطروحة بالسحب بنجاح 🎁');
+      });
+    }
+
+    // Load Prizes as Slices to Wheel
+    if (this.loadPrizesToWheelBtn) {
+      this.loadPrizesToWheelBtn.addEventListener('click', () => {
+        const prizes = this.prizesTextarea
+          ? this.prizesTextarea.value.split('\n').map(p => p.trim()).filter(p => p.length > 0)
+          : [];
+
+        if (prizes.length > 0) {
+          this.prizesList = prizes;
+          this.names = [...prizes];
+          if (this.namesTextarea) this.namesTextarea.value = this.names.join('\n');
+          this.wheel.setItems(this.names);
+          this.updateUI();
+          this.saveState();
+          alert('تم شحن قائمة الجوائز كقطاعات في العجلة بنجاح 🎡');
+        }
+      });
+    }
+
+    // Spin Button
+    if (this.spinBtn) {
+      this.spinBtn.addEventListener('click', () => this.spin());
+    }
+
+    // Textarea Changes
+    if (this.namesTextarea) {
+      this.namesTextarea.addEventListener('input', () => {
+        this.names = this.namesTextarea.value
+          .split('\n')
+          .map(n => n.trim())
+          .filter(n => n.length > 0);
+
+        this.wheel.setItems(this.names);
+        this.updateBadges();
+        this.saveState();
+      });
+    }
+
+    // Presets
+    if (this.presetSelect) {
+      this.presetSelect.addEventListener('change', (e) => {
+        const presetKey = e.target.value;
+        if (PRESETS[presetKey]) {
+          this.names = [...PRESETS[presetKey]];
+          this.namesTextarea.value = this.names.join('\n');
+          this.wheel.setItems(this.names);
+          this.updateBadges();
+          this.saveState();
+        }
+        e.target.value = '';
+      });
+    }
+
+    // Shuffle & Clear
+    if (this.shuffleBtn) {
+      this.shuffleBtn.addEventListener('click', () => {
+        for (let i = this.names.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.names[i], this.names[j]] = [this.names[j], this.names[i]];
+        }
+        this.namesTextarea.value = this.names.join('\n');
+        this.wheel.setItems(this.names);
+        this.saveState();
+      });
+    }
+
+    if (this.clearNamesBtn) {
+      this.clearNamesBtn.addEventListener('click', () => {
+        if (confirm('هل ترغب في مسح جميع الأسماء من القائمة؟')) {
+          this.names = [];
+          this.namesTextarea.value = '';
+          this.wheel.setItems([]);
+          this.updateBadges();
+          this.saveState();
+        }
+      });
+    }
+
+    // Import / Export TXT
+    if (this.importFile) {
+      this.importFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const content = event.target.result;
+          const imported = content
+            .split(/\r?\n/)
+            .map(line => line.trim())
+            .filter(line => line.length > 0);
+          if (imported.length > 0) {
+            this.names = imported;
+            this.namesTextarea.value = this.names.join('\n');
+            this.wheel.setItems(this.names);
+            this.updateBadges();
+            this.saveState();
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    if (this.exportNamesBtn) {
+      this.exportNamesBtn.addEventListener('click', () => {
+        const blob = new Blob([this.names.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `قائمة-المشاركين-مسابقات-هافركامب.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    // Sound Toggle
+    if (this.soundToggleBtn) {
+      this.soundToggleBtn.addEventListener('click', () => {
+        const isMuted = soundManager.toggleMute();
+        this.soundIcon.textContent = isMuted ? '🔇' : '🔊';
+      });
+    }
+
+    // Fullscreen Toggle
+    if (this.fullscreenBtn) {
+      this.fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+    }
+
+    // Tabs Switcher
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabId = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+        btn.classList.add('active');
+        const contentEl = document.getElementById(`tab-${tabId}`);
+        if (contentEl) contentEl.classList.add('active');
+      });
+    });
+
+    // Speed Presets & Duration Slider
+    document.querySelectorAll('.speed-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const speed = parseInt(btn.getAttribute('data-speed'), 10);
+        this.setSpinDuration(speed);
+      });
+    });
+
+    if (this.spinDurationInput) {
+      this.spinDurationInput.addEventListener('input', (e) => {
+        this.setSpinDuration(parseInt(e.target.value, 10));
+      });
+    }
+
+    if (this.wheelStyleSelect) {
+      this.wheelStyleSelect.addEventListener('change', (e) => {
+        this.wheel.setStyleMode(e.target.value);
+        this.saveState();
+      });
+    }
+
+    if (this.autoRemoveCheck) {
+      this.autoRemoveCheck.addEventListener('change', (e) => {
+        this.autoRemove = e.target.checked;
+        this.saveState();
+      });
+    }
+
+    // Winner Modal Dismiss (Click anywhere to close)
+    if (this.winnerModal) {
+      this.winnerModal.addEventListener('click', (e) => {
+        if (e.target.id === 'excludeWinnerBtn') {
+          this.excludeWinner();
+          this.closeWinnerModal();
+        } else if (e.target.id === 'keepWinnerBtn') {
+          this.closeWinnerModal();
+        } else {
+          this.closeWinnerModal();
+        }
+      });
+    }
+
+    // Clear & Export Winners
+    if (this.clearWinnersBtn) {
+      this.clearWinnersBtn.addEventListener('click', () => {
+        if (confirm('هل ترغب في مسح سجل الفائزين؟')) {
+          this.winners = [];
+          this.renderWinners();
+          this.updateBadges();
+          this.saveState();
+        }
+      });
+    }
+
+    if (this.exportWinnersBtn) {
+      this.exportWinnersBtn.addEventListener('click', () => {
+        const content = this.winners.map((w, i) => `${i + 1}. ${w.name} - (${w.time})`).join('\n');
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `سجل-فائزي-مسابقات-هافركامب.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+  }
+
+  applyPanelState() {
+    if (this.mainContent) {
+      if (this.isPanelCollapsed) {
+        this.mainContent.classList.add('panel-collapsed');
+        if (this.panelToggleIcon) this.panelToggleIcon.textContent = '☰';
+        if (this.panelToggleText) this.panelToggleText.textContent = 'لوحة التحكم';
+      } else {
+        this.mainContent.classList.remove('panel-collapsed');
+        if (this.panelToggleIcon) this.panelToggleIcon.textContent = '⚙️';
+        if (this.panelToggleText) this.panelToggleText.textContent = 'إغلاق اللوحة';
+      }
+    }
+  }
+
+  setSpinDuration(seconds) {
+    this.duration = seconds;
+    if (this.spinDurationInput) this.spinDurationInput.value = seconds;
+    if (this.durationValue) this.durationValue.textContent = seconds;
+    this.wheel.duration = seconds * 1000;
+    this.updateSpeedButtons();
+    this.saveState();
+  }
+
+  updateSpeedButtons() {
+    document.querySelectorAll('.speed-preset-btn').forEach(btn => {
+      const speed = parseInt(btn.getAttribute('data-speed'), 10);
+      if (speed === this.duration) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+  }
+
+  excludeWinner() {
+    if (this.lastWinnerIndex !== -1 && this.lastWinnerIndex < this.names.length) {
+      this.names.splice(this.lastWinnerIndex, 1);
+      if (this.namesTextarea) this.namesTextarea.value = this.names.join('\n');
+      this.wheel.setItems(this.names);
+      this.updateBadges();
+      this.saveState();
+    }
+  }
+
+  closeWinnerModal() {
+    if (this.autoDismissTimer) clearTimeout(this.autoDismissTimer);
+    if (this.animTimerId) clearInterval(this.animTimerId);
+
+    if (this.winnerModal && this.winnerModal.open) {
+      this.winnerModal.close();
+    }
+  }
+
+  spin() {
+    if (!this.names.length || this.wheel.isSpinning) return;
+
+    soundManager.init();
+    if (this.spinBtn) this.spinBtn.disabled = true;
+
+    const winningIndex = Math.floor(Math.random() * this.names.length);
+    const totalRounds = Math.max(3, Math.floor(this.duration * 1.3));
+    this.wheel.spinToWinner(winningIndex, totalRounds);
+  }
+
+  handleWin(winnerName, winnerIndex) {
+    if (this.spinBtn) this.spinBtn.disabled = false;
+    this.lastWinner = winnerName;
+    this.lastWinnerIndex = winnerIndex;
+
+    const winnerRecord = {
+      name: winnerName,
+      prize: this.prizeTitle || 'جائزة مسابقة هافركامب',
+      time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+    };
+    this.winners.unshift(winnerRecord);
+    this.renderWinners();
+    this.updateBadges();
+    this.saveState();
+
+    soundManager.playWinFanfare();
+
+    if (this.winnerNameDisplay) this.winnerNameDisplay.textContent = winnerName;
+    if (this.winnerModalTitle) this.winnerModalTitle.textContent = `مبــــارك الفائز بـ ${this.contestTitle}! 🎉`;
+    
+    if (this.winnerPrizeDisplay) {
+      if (this.prizeTitle) {
+        this.winnerPrizeDisplay.textContent = `🎁 الجائزة: ${this.prizeTitle}`;
+        this.winnerPrizeDisplay.style.display = 'inline-block';
+      } else {
+        this.winnerPrizeDisplay.style.display = 'none';
+      }
+    }
+
+    if (this.winnerModal) this.winnerModal.showModal();
+
+    // Fire Full-Screen Top-Layer Celebration Confetti & Fireworks across 100vw Laptop Viewport!
+    this.fireGrandCelebration();
+
+    // 10 Seconds Auto-Dismiss Countdown Bar
+    const DISPLAY_DURATION_MS = 10000;
+
+    if (this.timerProgressWrapper) {
+      this.timerProgressWrapper.style.display = 'block';
+    }
+    if (this.timerProgressBar) {
+      this.timerProgressBar.style.width = '100%';
+    }
+
+    const startTime = Date.now();
+
+    if (this.animTimerId) clearInterval(this.animTimerId);
+    this.animTimerId = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const remainingRatio = Math.max(0, 1 - (elapsed / DISPLAY_DURATION_MS));
+      if (this.timerProgressBar) {
+        this.timerProgressBar.style.width = `${remainingRatio * 100}%`;
+      }
+    }, 50);
+
+    if (this.autoDismissTimer) clearTimeout(this.autoDismissTimer);
+    this.autoDismissTimer = setTimeout(() => {
+      if (this.autoRemove) {
+        this.excludeWinner();
+      }
+      this.closeWinnerModal();
+    }, DISPLAY_DURATION_MS);
+  }
+
+  fireGrandCelebration() {
+    const modalCanvas = document.getElementById('modalConfettiCanvas');
+    if (!modalCanvas) return;
+
+    modalCanvas.width = window.innerWidth * (window.devicePixelRatio || 1);
+    modalCanvas.height = window.innerHeight * (window.devicePixelRatio || 1);
+
+    const myConfetti = confetti.create(modalCanvas, {
+      resize: true,
+      useWorker: true
+    });
+
+    const duration = 5 * 1000;
+    const animationEnd = Date.now() + duration;
+
+    // 1. Initial Star & Circle Center Explosion
+    myConfetti({
+      particleCount: 150,
+      spread: 360,
+      startVelocity: 55,
+      origin: { x: 0.5, y: 0.4 },
+      shapes: ['star', 'circle'],
+      colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#F43F5E', '#FFFFFF']
+    });
+
+    // 2. Full-Screen Side Cannons & Realistic Firework Rocket Sky Bursts
+    const interval = setInterval(() => {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      // Side Cannon Left
+      myConfetti({
+        particleCount: 14,
+        angle: 60,
+        spread: 80,
+        origin: { x: 0, y: 0.75 },
+        colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#FFFFFF']
+      });
+
+      // Side Cannon Right
+      myConfetti({
+        particleCount: 14,
+        angle: 120,
+        spread: 80,
+        origin: { x: 1, y: 0.75 },
+        colors: ['#FBBF24', '#38BDF8', '#EC4899', '#10B981', '#FFFFFF']
+      });
+
+      // Sky Firework Burst Rockets
+      myConfetti({
+        particleCount: 25,
+        startVelocity: 35,
+        spread: 360,
+        ticks: 70,
+        origin: {
+          x: 0.15 + Math.random() * 0.7,
+          y: 0.15 + Math.random() * 0.45
+        },
+        shapes: ['star', 'circle'],
+        colors: ['#FFE600', '#FFD700', '#00F0FF', '#FF007F', '#00FF88', '#FFFFFF']
+      });
+    }, 220);
+  }
+
+  renderWinners() {
+    if (!this.winnersList) return;
+
+    if (!this.winners.length) {
+      this.winnersList.innerHTML = '<div class="empty-winners">لم يتم اختيار أي فائز بعد 🎁</div>';
+      return;
+    }
+
+    this.winnersList.innerHTML = this.winners.map((w, idx) => `
+      <div class="winner-item">
+        <div>
+          <span class="winner-item-name">#${this.winners.length - idx} ${w.name}</span>
+          ${w.prize ? `<div style="font-size:0.75rem; color:#fbbf24; margin-top:2px;">🎁 الجائزة: ${w.prize}</div>` : ''}
+        </div>
+        <span class="winner-item-time">${w.time}</span>
+      </div>
+    `).join('');
+  }
+
+  updateBadges() {
+    if (this.namesCountBadge) this.namesCountBadge.textContent = this.names.length;
+    if (this.winnersCountBadge) this.winnersCountBadge.textContent = this.winners.length;
+  }
+
+  updateUI() {
+    this.wheel.setItems(this.names);
+    if (this.wheelStyleSelect) {
+      this.wheel.setStyleMode(this.wheelStyleSelect.value);
+    }
+
+    if (this.activeContestName) {
+      this.activeContestName.textContent = this.contestTitle;
+    }
+
+    if (this.activePrizeName && this.activePrizeContainer) {
+      if (this.prizeTitle) {
+        this.activePrizeName.textContent = this.prizeTitle;
+        this.activePrizeContainer.style.display = 'flex';
+      } else {
+        this.activePrizeContainer.style.display = 'none';
+      }
+    }
+
+    if (this.headerMainTitle) {
+      this.headerMainTitle.textContent = `برنامج سحب الفائزين لمسابقات هافركامب`;
+    }
+
+    this.renderWinners();
+    this.updateBadges();
+  }
+}
+
+// Initialize Application when DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  new WinnerApp();
+});

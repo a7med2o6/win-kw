@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>برنامج سحب الفائزين لمسابقات هافركامب</title>
+    
+    <!-- Google Fonts: Tajawal & Readex Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-container">
+      
+      <!-- Fixed Main Header -->
+      <header class="header">
+        <div class="logo-title">
+          <div class="logo-badge">
+            <svg class="haverkamp-logo-svg" viewBox="0 0 100 100" width="36" height="36">
+              <rect x="15" y="15" width="70" height="70" fill="none" stroke="#FFFFFF" stroke-width="12" />
+              <rect x="35" y="35" width="30" height="30" fill="none" stroke="#FFFFFF" stroke-width="10" />
+              <rect x="42" y="85" width="16" height="15" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="headerMainTitle">برنامج سحب الفائزين لمسابقات هافركامب</h1>
+            <p id="headerSubTitle" class="subtitle">السحب العشوائي المعتمد لعروض ومسابقات هافركامب الكويت 🇰🇼</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Sleek Hamburger Control Panel Toggle Button -->
+          <button id="togglePanelBtn" class="btn btn-outline btn-toggle-panel" title="لوحة التحكم والأسماء">
+            <span id="panelToggleIcon" class="hamburger-icon">☰</span>
+            <span id="panelToggleText">لوحة التحكم</span>
+          </button>
+
+          <button id="soundToggleBtn" class="btn btn-icon btn-ghost" title="كتم/تشغيل الصوت">
+            <span id="soundIcon">🔊</span>
+          </button>
+          <button id="fullscreenBtn" class="btn btn-icon btn-ghost" title="ملء الشاشة">
+            <span>⛶</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Layout -->
+      <main id="mainContent" class="main-content">
+        
+        <!-- Wheel Section -->
+        <section class="wheel-section">
+          <!-- Active Contest & Prize Banner -->
+          <div id="activeContestBanner" class="active-contest-banner">
+            <div class="banner-item">
+              <span class="banner-icon">📌</span>
+              <span class="banner-label">المسابقة:</span>
+              <span id="activeContestName" class="banner-value">توقع نتيجة مباراة إسبانيا والأرجنتين</span>
+            </div>
+            <div id="activePrizeContainer" class="banner-item prize-banner-item">
+              <span class="banner-icon">🎁</span>
+              <span class="banner-label">الجائزة:</span>
+              <span id="activePrizeName" class="banner-value highlight-gold">عازل حراري كامل</span>
+            </div>
+          </div>
+
+          <div class="wheel-wrapper">
+            <canvas id="wheelCanvas"></canvas>
+            
+            <!-- Clean Center Spin Button -->
+            <button id="spinBtn" class="btn-spin">
+              <div class="spin-inner">
+                <span class="spin-icon">🎲</span>
+                <span class="spin-text">سَحْب</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="wheel-stats">
+            <div class="stat-badge">
+              <span class="stat-icon">👥</span>
+              <span class="stat-label">المشاركون:</span>
+              <span id="namesCountBadge" class="stat-value">0</span>
+            </div>
+            <div class="stat-badge">
+              <span class="stat-icon">🏆</span>
+              <span class="stat-label">الفائزون:</span>
+              <span id="winnersCountBadge" class="stat-value">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Control Panel Section (Collapsible) -->
+        <aside id="panelSection" class="panel-section">
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="names">
+              <span>📝 الأسماء</span>
+            </button>
+            <button class="tab-btn" data-tab="contest">
+              <span>🎁 المسابقة والجوائز</span>
+            </button>
+            <button class="tab-btn" data-tab="winners">
+              <span>🏆 الفائزون</span>
+            </button>
+            <button class="tab-btn" data-tab="settings">
+              <span>⚙️ الإعدادات</span>
+            </button>
+          </div>
+
+          <!-- Tab Content 1: Names -->
+          <div id="tab-names" class="tab-content active">
+            <div class="panel-block">
+              <div class="label-row">
+                <label for="namesTextarea">قائمة أسماء المشاركين في السحب:</label>
+                <div class="preset-dropdown-wrapper">
+                  <select id="presetSelect" class="input-select">
+                    <option value="" disabled selected>نماذج جاهزة ⚡</option>
+                    <option value="employees">أسماء الموظفين (10)</option>
+                    <option value="numbers50">أرقام (1 - 50)</option>
+                    <option value="prizes">جوائز مسابقات هافركامب 🎁</option>
+                  </select>
+                </div>
+              </div>
+
+              <textarea 
+                id="namesTextarea" 
+                class="names-textarea" 
+                placeholder="أدخل أسماء المشاركين في المسابقة هنا...&#10;كل اسم في سطر جديد&#10;مثال:&#10;أحمد علي&#10;محمد الإبراهيم&#10;سارة الكويتي"
+              ></textarea>
+
+              <div class="action-buttons-grid">
+                <button id="shuffleBtn" class="btn btn-secondary" title="إعادة ترتيب الأسماء عشوائياً">
+                  🔀 خلط الأسماء
+                </button>
+                <button id="clearNamesBtn" class="btn btn-danger" title="مسح القائمة">
+                  🗑️ مسح الكل
+                </button>
+                <label class="btn btn-outline file-upload-label">
+                  📁 استيراد (.txt)
+                  <input type="file" id="importFile" accept=".txt" hidden />
+                </label>
+                <button id="exportNamesBtn" class="btn btn-outline">
+                  💾 تصدير (.txt)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Content 2: Contest & Prizes Independent Manager -->
+          <div id="tab-contest" class="tab-content">
+            <div class="panel-block">
+              <div class="setting-item">
+                <label for="contestTitleInput">عنوان المسابقة الحالية (يظهر فوق العجلة):</label>
+                <div class="input-with-btn">
+                  <input 
+                    type="text" 
+                    id="contestTitleInput" 
+                    class="text-input" 
+                    placeholder="مثال: توقع نتيجة مباراة إسبانيا والأرجنتين ⚽" 
+                    value="توقع نتيجة مباراة إسبانيا والأرجنتين" 
+                  />
+                  <button id="updateTitleBtn" class="btn btn-success">حفظ الاسم 📌</button>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <label for="prizeTitleInput">الجائزة المطروحة في هذا السحب:</label>
+                <div class="input-with-btn">
+                  <input 
+                    type="text" 
+                    id="prizeTitleInput" 
+                    class="text-input" 
+                    placeholder="مثال: عازل حراري كامل للسيارة 🚗" 
+                    value="عازل حراري كامل" 
+                  />
+                  <button id="updatePrizeBtn" class="btn btn-success">حفظ الجائزة 🎁</button>
+                </div>
+              </div>
+
+              <div class="setting-item flex-fill">
+                <label for="prizesTextarea">أو أدخل قائمة جوائز (في حال أردت أن تكون قطاعات العجلة نفسها جوائز):</label>
+                <textarea 
+                  id="prizesTextarea" 
+                  class="names-textarea" 
+                  placeholder="أدخل قائمة الجوائز هنا إن أردت تحويل العجلة لعجلة جوائز...&#10;جائزة بكل سطر"
+                ></textarea>
+                <button id="loadPrizesToWheelBtn" class="btn btn-outline btn-full">
+                  🎡 شحن قائمة الجوائز هذه كقطاعات في العجلة
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Content 3: Winners History -->
+          <div id="tab-winners" class="tab-content">
+            <div class="panel-block">
+              <div class="label-row">
+                <span>سجل الفائزين بالسحب:</span>
+                <button id="clearWinnersBtn" class="btn btn-xs btn-danger">مسح السجل</button>
+              </div>
+
+              <div id="winnersList" class="winners-list">
+                <div class="empty-winners">لم يتم اختيار أي فائز بعد 🎁</div>
+              </div>
+
+              <button id="exportWinnersBtn" class="btn btn-outline btn-full">
+                📥 تصدير قائمة الفائزين
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab Content 4: Settings -->
+          <div id="tab-settings" class="tab-content">
+            <div class="panel-block">
+              <div class="setting-item">
+                <label>سرعة ومدة دوران العجلة (Speed & Duration):</label>
+                <div class="speed-presets-grid">
+                  <button class="btn btn-outline speed-preset-btn" data-speed="3">🚀 سريع (3ث)</button>
+                  <button class="btn btn-outline speed-preset-btn active" data-speed="5">⚡ عادي (5ث)</button>
+                  <button class="btn btn-outline speed-preset-btn" data-speed="9">🐢 تشويقي (9ث)</button>
+                </div>
+                <div class="slider-row">
+                  <span>المدة المخصصة: <strong id="durationValue">5</strong> ثوانٍ</span>
+                  <input type="range" id="spinDuration" min="2" max="15" value="5" class="slider-input" />
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <label for="wheelStyleSelect">نمط ألوان العجلة:</label>
+                <select id="wheelStyleSelect" class="input-select">
+                  <option value="vibrant">الألوان الزاهية النظيفة (Clean Vibrant)</option>
+                  <option value="duotone">النمط الهادئ الداكن (Dark Slate)</option>
+                  <option value="pastel">ألوان الباستيل الناعمة (Soft Pastel)</option>
+                </select>
+              </div>
+
+              <div class="setting-item checkbox-setting">
+                <label for="autoRemoveCheck">
+                  <input type="checkbox" id="autoRemoveCheck" />
+                  <span>تفعيل الاستبعاد التلقائي للفائز بعد الفوز</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+      </main>
+    </div>
+
+    <!-- Winner Dialog Modal -->
+    <dialog id="winnerModal" class="winner-modal">
+      <canvas id="modalConfettiCanvas" class="modal-confetti-canvas"></canvas>
+      <button id="closeModalBtn" class="modal-close-btn" title="إغلاق">✕</button>
+      
+      <div class="winner-modal-content">
+        <div class="trophy-glow-wrapper">
+          <div class="trophy-badge">🏆</div>
+        </div>
+        <h2 id="winnerModalTitle" class="winner-title">مبــــارك الفائز بمسابقة هافركامب! 🎉</h2>
+        <div id="winnerNameDisplay" class="winner-name">أحمد علي</div>
+        <div id="winnerPrizeDisplay" class="winner-prize-tag">🎁 الجائزة: عازل حراري كامل</div>
+        
+        <p class="winner-subtitle">اضغط في أي مكان أو على أي خيار لإغلاق النافذة</p>
+
+        <div id="timerProgressWrapper" class="timer-progress-wrapper" style="display: none;">
+          <div id="timerProgressBar" class="timer-progress-bar"></div>
+        </div>
+        
+        <div class="modal-actions">
+          <button id="excludeWinnerBtn" class="btn btn-danger btn-lg">
+            ❌ استبعاد الفائز
+          </button>
+          <button id="keepWinnerBtn" class="btn btn-success btn-lg">
+            ✅ إبقاء الفائز
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
