@@ -1486,3 +1486,12 @@ dialog.password-modal::backdrop {
   margin-top: 0.5rem;
 }
 
+/* Hide Admin & Sound Buttons during Fullscreen mode */
+:fullscreen #openAdminBtn,
+:fullscreen #soundToggleBtn,
+:-webkit-full-screen #openAdminBtn,
+:-webkit-full-screen #soundToggleBtn {
+  display: none !important;
+}
+
+

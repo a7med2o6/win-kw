@@ -82,6 +82,7 @@ class WinnerApp {
     this.soundToggleBtn = document.getElementById("soundToggleBtn");
     this.soundIcon = document.getElementById("soundIcon");
     this.fullscreenBtn = document.getElementById("fullscreenBtn");
+    this.openAdminBtn = document.getElementById("openAdminBtn");
 
     this.activeContestName = document.getElementById("activeContestName");
     this.activePrizeName = document.getElementById("activePrizeName");
@@ -266,7 +267,7 @@ class WinnerApp {
       });
     }
 
-    // Fullscreen Toggle
+    // Fullscreen Toggle & Hide Admin / Sound buttons during fullscreen
     if (this.fullscreenBtn) {
       this.fullscreenBtn.addEventListener("click", () => {
         if (!document.fullscreenElement) {
@@ -276,6 +277,16 @@ class WinnerApp {
         }
       });
     }
+
+    document.addEventListener("fullscreenchange", () => {
+      const isFullscreen = !!document.fullscreenElement;
+      if (this.openAdminBtn) {
+        this.openAdminBtn.style.display = isFullscreen ? "none" : "";
+      }
+      if (this.soundToggleBtn) {
+        this.soundToggleBtn.style.display = isFullscreen ? "none" : "";
+      }
+    });
 
     // Winner Modal Dismiss (Click anywhere to close)
     if (this.winnerModal) {
