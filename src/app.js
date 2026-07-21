@@ -595,24 +595,22 @@ class WinnerApp {
     const modalCanvas = document.getElementById('modalConfettiCanvas');
     if (!modalCanvas) return;
 
-    modalCanvas.width = window.innerWidth * (window.devicePixelRatio || 1);
-    modalCanvas.height = window.innerHeight * (window.devicePixelRatio || 1);
-
     if (this.celebrationInterval) {
       clearInterval(this.celebrationInterval);
       this.celebrationInterval = null;
     }
 
-    if (!this.celebrationConfetti) {
-      this.celebrationConfetti = confetti.create(modalCanvas, {
-        resize: true,
-        useWorker: true
-      });
-    } else {
+    if (this.celebrationConfetti) {
       try {
         this.celebrationConfetti.reset();
       } catch (e) {}
     }
+
+    // Always create a clean canvas worker instance for guaranteed consecutive wins
+    this.celebrationConfetti = confetti.create(modalCanvas, {
+      resize: true,
+      useWorker: true
+    });
 
     const myConfetti = this.celebrationConfetti;
     const duration = 5 * 1000;
