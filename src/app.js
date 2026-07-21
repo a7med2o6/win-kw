@@ -241,6 +241,8 @@ class WinnerApp {
       localStorage.setItem("draw_duration", this.duration);
       localStorage.setItem("draw_style", this.styleMode);
       localStorage.setItem("draw_autoremove", this.autoRemove);
+      localStorage.setItem("draw_contest_title_names", this.contestTitleNames);
+      localStorage.setItem("draw_contest_title_prizes", this.contestTitlePrizes);
       localStorage.setItem("draw_contest_title", this.contestTitle);
       localStorage.setItem("draw_single_prize", this.prizeTitle);
       localStorage.setItem("draw_contest_prizes", JSON.stringify(this.prizesList));
