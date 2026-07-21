@@ -4,6 +4,10 @@ class SoundManager {
     this.audioCtx = null;
     this.muted = false;
     this.soundStyle = 'fanfare'; // 'fanfare', 'applause', 'chimes'
+    
+    // Drumroll / Tension Loop State
+    this.drumInterval = null;
+    this.isSpinningSoundActive = false;
   }
 
   init() {
@@ -25,6 +29,49 @@ class SoundManager {
 
   setSoundStyle(style) {
     this.soundStyle = style;
+  }
+
+  // Start suspenseful drumroll sound during spin
+  startSpinDrumroll() {
+    if (this.muted) return;
+    this.init();
+    if (!this.audioCtx) return;
+
+    this.stopSpinDrumroll();
+    this.isSpinningSoundActive = true;
+
+    let beatCount = 0;
+    this.drumInterval = setInterval(() => {
+      if (!this.isSpinningSoundActive) return;
+      try {
+        beatCount++;
+        const osc = this.audioCtx.createOscillator();
+        const gain = this.audioCtx.createGain();
+
+        // Low snare/tympani frequency pulse with rising tension
+        const baseFreq = 80 + (beatCount % 4) * 15;
+        osc.type = beatCount % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, this.audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, this.audioCtx.currentTime + 0.08);
+
+        gain.gain.setValueAtTime(0.28, this.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.085);
+
+        osc.connect(gain);
+        gain.connect(this.audioCtx.destination);
+
+        osc.start();
+        osc.stop(this.audioCtx.currentTime + 0.09);
+      } catch (e) {}
+    }, 110);
+  }
+
+  stopSpinDrumroll() {
+    this.isSpinningSoundActive = false;
+    if (this.drumInterval) {
+      clearInterval(this.drumInterval);
+      this.drumInterval = null;
+    }
   }
 
   // Play realistic tick sound when wheel segment passes needle
@@ -57,6 +104,7 @@ class SoundManager {
 
   // Play victory fanfare sound based on user preference
   playWinFanfare(customStyle = null) {
+    this.stopSpinDrumroll();
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;

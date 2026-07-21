@@ -644,6 +644,18 @@ canvas#wheelCanvas {
   color: var(--accent-cyan);
 }
 
+.btn-gold-border {
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: var(--accent-gold);
+  background: rgba(251, 191, 36, 0.1);
+  font-weight: 700;
+}
+.btn-gold-border:hover {
+  background: rgba(251, 191, 36, 0.25);
+  color: #ffffff;
+  border-color: var(--accent-gold);
+}
+
 .btn-ghost {
   background: transparent;
   border: none;

@@ -111,6 +111,7 @@ class WinnerApp {
     this.winnerNameDisplay = document.getElementById('winnerNameDisplay');
     this.excludeWinnerBtn = document.getElementById('excludeWinnerBtn');
     this.keepWinnerBtn = document.getElementById('keepWinnerBtn');
+    this.downloadWinnerCardBtn = document.getElementById('downloadWinnerCardBtn');
     this.timerProgressWrapper = document.getElementById('timerProgressWrapper');
     this.timerProgressBar = document.getElementById('timerProgressBar');
   }
@@ -240,6 +241,14 @@ class WinnerApp {
   }
 
   bindEvents() {
+    // Winner Card Generator Button
+    if (this.downloadWinnerCardBtn) {
+      this.downloadWinnerCardBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.generateWinnerCardImage(this.lastWinner, this.contestTitle, this.prizeTitle);
+      });
+    }
+
     // Celebration Customization Controls & Live Preview
     if (this.celebrationStyleSelect) {
       this.celebrationStyleSelect.addEventListener('change', (e) => {
@@ -476,6 +485,7 @@ class WinnerApp {
     // Winner Modal Dismiss (Click anywhere to close)
     if (this.winnerModal) {
       this.winnerModal.addEventListener('click', (e) => {
+        if (e.target.id === 'downloadWinnerCardBtn') return;
         if (e.target.id === 'excludeWinnerBtn') {
           this.excludeWinner();
           this.closeWinnerModal();
@@ -558,6 +568,7 @@ class WinnerApp {
   }
 
   closeWinnerModal() {
+    soundManager.stopSpinDrumroll();
     if (this.autoDismissTimer) clearTimeout(this.autoDismissTimer);
     if (this.animTimerId) clearInterval(this.animTimerId);
     if (this.celebrationInterval) {
@@ -579,6 +590,8 @@ class WinnerApp {
     if (!this.names.length || this.wheel.isSpinning) return;
 
     soundManager.init();
+    soundManager.startSpinDrumroll(); // Start suspenseful drumroll sound!
+
     if (this.spinBtn) this.spinBtn.disabled = true;
 
     const winningIndex = Math.floor(Math.random() * this.names.length);
@@ -649,6 +662,117 @@ class WinnerApp {
         this.closeWinnerModal();
       }, displayDurationMs);
     }
+  }
+
+  generateWinnerCardImage(winnerName, contestTitle, prizeTitle) {
+    if (!winnerName) return;
+
+    const cardCanvas = document.createElement('canvas');
+    cardCanvas.width = 1080;
+    cardCanvas.height = 1080;
+    const ctx = cardCanvas.getContext('2d');
+
+    // 1. High Resolution Dark Luxury Background
+    const bgGradient = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bgGradient.addColorStop(0, '#0b0f19');
+    bgGradient.addColorStop(0.5, '#1e293b');
+    bgGradient.addColorStop(1, '#090d16');
+    ctx.fillStyle = bgGradient;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    // 2. Decorative Metallic Gold Border
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = '#FBBF24';
+    ctx.strokeRect(30, 30, 1020, 1020);
+
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.strokeRect(48, 48, 984, 984);
+
+    // 3. Header Haverkamp Logo & Brand Text
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 36px "Readex Pro", "Tajawal", sans-serif';
+    ctx.fillText('هافركامب الكويت — Haverkamp Kuwait 🇰🇼', 540, 130);
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '500 24px "Tajawal", sans-serif';
+    ctx.fillText('الوكيل الحصري لحماية هافركامب الألمانية وكلايف ديزاين الكورية', 540, 175);
+
+    // Separator Line
+    ctx.beginPath();
+    ctx.moveTo(180, 210);
+    ctx.lineTo(900, 210);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 4. Winner Trophy Badge & Title
+    ctx.font = '80px "Tajawal", sans-serif';
+    ctx.fillText('🏆', 540, 310);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = 'bold 44px "Tajawal", sans-serif';
+    ctx.fillText('مبــــارك للفائز بالسحــــب!', 540, 385);
+
+    // 5. Giant Gold Winner Name Card
+    const nameCardBoxY = 430;
+    const nameCardBoxHeight = 180;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.beginPath();
+    ctx.roundRect(120, nameCardBoxY, 840, nameCardBoxHeight, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#FBBF24';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.shadowColor = 'rgba(251, 191, 36, 0.6)';
+    ctx.shadowBlur = 25;
+    ctx.fillStyle = '#FBBF24';
+    ctx.font = 'bold 64px "Tajawal", "Readex Pro", sans-serif';
+    ctx.fillText(winnerName, 540, nameCardBoxY + 110);
+    ctx.shadowBlur = 0;
+
+    // 6. Contest & Prize Badges
+    let currentY = 670;
+
+    if (contestTitle) {
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '600 32px "Tajawal", sans-serif';
+      ctx.fillText(`📌 المسابقة: ${contestTitle}`, 540, currentY);
+      currentY += 60;
+    }
+
+    if (prizeTitle) {
+      ctx.fillStyle = '#FBBF24';
+      ctx.font = 'bold 36px "Tajawal", sans-serif';
+      ctx.fillText(`🎁 الجائزة: ${prizeTitle}`, 540, currentY);
+      currentY += 80;
+    }
+
+    // 7. Verification Date & Official Footer Links
+    ctx.beginPath();
+    ctx.moveTo(180, 930);
+    ctx.lineTo(900, 930);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const dateStr = new Date().toLocaleDateString('ar-KW', { year: 'numeric', month: 'long', day: 'numeric' });
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '500 24px "Tajawal", sans-serif';
+    ctx.fillText(`تاريخ السحب: ${dateStr}`, 540, 975);
+
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = '600 24px "Readex Pro", sans-serif';
+    ctx.fillText('haverkampkw-win.com  |  haverkampkw.com  |  +965 51111154', 540, 1020);
+
+    // Download Image File
+    const imgData = cardCanvas.toDataURL('image/png');
+    const downloadLink = document.createElement('a');
+    downloadLink.href = imgData;
+    downloadLink.download = `بطاقة-فائز-هافركامب-${winnerName}.png`;
+    downloadLink.click();
   }
 
   fireGrandCelebration(customDuration = null) {
@@ -798,7 +922,6 @@ class WinnerApp {
 
     // --- STYLE 4: CAR & GIFT EMOJIS (إيموجي جوائز وسيارات) ---
     else if (this.celebrationStyle === 'emojis') {
-      // High performance celebration particles in festive gift & trophy colors
       myConfetti({
         particleCount: 140,
         spread: 360,
