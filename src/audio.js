@@ -61,6 +61,10 @@ class SoundManager {
     this.init();
     if (!this.audioCtx) return;
 
+    if (this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume();
+    }
+
     const style = customStyle || this.soundStyle;
 
     if (style === 'applause') {
@@ -74,22 +78,23 @@ class SoundManager {
 
   playFanfareSound() {
     const notes = [
-      { note: 523.25, duration: 0.15, delay: 0 },     // C5
-      { note: 659.25, duration: 0.15, delay: 0.15 },  // E5
-      { note: 783.99, duration: 0.15, delay: 0.3 },   // G5
-      { note: 1046.50, duration: 0.55, delay: 0.45 }  // C6
+      { note: 523.25, duration: 0.18, delay: 0 },     // C5
+      { note: 659.25, duration: 0.18, delay: 0.16 },  // E5
+      { note: 783.99, duration: 0.18, delay: 0.32 },  // G5
+      { note: 1046.50, duration: 0.65, delay: 0.48 }  // C6
     ];
 
     notes.forEach(({ note, duration, delay }) => {
       setTimeout(() => {
         try {
+          if (!this.audioCtx) return;
           const osc = this.audioCtx.createOscillator();
           const gain = this.audioCtx.createGain();
 
-          osc.type = 'sine';
+          osc.type = 'triangle';
           osc.frequency.setValueAtTime(note, this.audioCtx.currentTime);
 
-          gain.gain.setValueAtTime(0.4, this.audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.45, this.audioCtx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + duration);
 
           osc.connect(gain);
@@ -107,52 +112,57 @@ class SoundManager {
     chimes.forEach((freq, index) => {
       setTimeout(() => {
         try {
+          if (!this.audioCtx) return;
           const osc = this.audioCtx.createOscillator();
           const gain = this.audioCtx.createGain();
 
-          osc.type = 'triangle';
+          osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
 
           gain.gain.setValueAtTime(0.35, this.audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.6);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.65);
 
           osc.connect(gain);
           gain.connect(this.audioCtx.destination);
 
           osc.start();
-          osc.stop(this.audioCtx.currentTime + 0.65);
+          osc.stop(this.audioCtx.currentTime + 0.7);
         } catch (e) {}
       }, index * 90);
     });
   }
 
   playApplauseSound() {
-    const bufferSize = this.audioCtx.sampleRate * 1.8; // 1.8 sec applause
-    const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
+    try {
+      const bufferSize = this.audioCtx.sampleRate * 2.0; // 2.0 sec applause
+      const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
 
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = this.audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1200;
+
+      const gain = this.audioCtx.createGain();
+      gain.gain.setValueAtTime(0.05, this.audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.4, this.audioCtx.currentTime + 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 1.95);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.audioCtx.destination);
+
+      noise.start();
+      noise.stop(this.audioCtx.currentTime + 2.0);
+    } catch (e) {
+      console.warn('Applause sound error:', e);
     }
-
-    const noise = this.audioCtx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = this.audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 1000;
-
-    const gain = this.audioCtx.createGain();
-    gain.gain.setValueAtTime(0.05, this.audioCtx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.35, this.audioCtx.currentTime + 0.2);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 1.8);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.audioCtx.destination);
-
-    noise.start();
-    noise.stop(this.audioCtx.currentTime + 1.85);
   }
 }
 

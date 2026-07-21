@@ -240,11 +240,12 @@ class WinnerApp {
   }
 
   bindEvents() {
-    // Celebration Customization Controls
+    // Celebration Customization Controls & Live Preview
     if (this.celebrationStyleSelect) {
       this.celebrationStyleSelect.addEventListener('change', (e) => {
         this.celebrationStyle = e.target.value;
         this.saveState();
+        this.fireGrandCelebration(2000); // 2 sec preview
       });
     }
 
@@ -259,6 +260,7 @@ class WinnerApp {
       this.victorySoundSelect.addEventListener('change', (e) => {
         this.victorySound = e.target.value;
         soundManager.setSoundStyle(this.victorySound);
+        soundManager.playWinFanfare(this.victorySound); // Preview sound immediately
         this.saveState();
       });
     }
@@ -649,7 +651,7 @@ class WinnerApp {
     }
   }
 
-  fireGrandCelebration() {
+  fireGrandCelebration(customDuration = null) {
     if (this.celebrationStyle === 'none') return;
 
     const modalCanvas = document.getElementById('modalConfettiCanvas');
@@ -672,7 +674,7 @@ class WinnerApp {
     });
 
     const myConfetti = this.celebrationConfetti;
-    const durationMs = this.celebrationDuration === 'until_closed' ? 8000 : Math.min(parseInt(this.celebrationDuration, 10), 8000);
+    const durationMs = customDuration || (this.celebrationDuration === 'until_closed' ? 8000 : Math.min(parseInt(this.celebrationDuration, 10), 8000));
     const animationEnd = Date.now() + durationMs;
 
     // --- STYLE 1: FIREWORKS & CANNONS (ألعاب نارية ومدافع) ---
@@ -697,7 +699,7 @@ class WinnerApp {
         }
 
         myConfetti({
-          particleCount: 14,
+          particleCount: 16,
           angle: 60,
           spread: 80,
           origin: { x: 0, y: 0.75 },
@@ -705,7 +707,7 @@ class WinnerApp {
         });
 
         myConfetti({
-          particleCount: 14,
+          particleCount: 16,
           angle: 120,
           spread: 80,
           origin: { x: 1, y: 0.75 },
@@ -727,7 +729,7 @@ class WinnerApp {
     // --- STYLE 2: GOLDEN STARS (نجوم ذهبية ملكية) ---
     else if (this.celebrationStyle === 'golden_stars') {
       myConfetti({
-        particleCount: 120,
+        particleCount: 130,
         spread: 360,
         startVelocity: 45,
         origin: { x: 0.5, y: 0.35 },
@@ -746,7 +748,7 @@ class WinnerApp {
         }
 
         myConfetti({
-          particleCount: 20,
+          particleCount: 22,
           startVelocity: 25,
           spread: 120,
           origin: { x: Math.random(), y: 0 },
@@ -759,10 +761,11 @@ class WinnerApp {
     // --- STYLE 3: CLASSIC CONFETTI (قصاصات ورقية ملونة) ---
     else if (this.celebrationStyle === 'confetti') {
       myConfetti({
-        particleCount: 160,
-        spread: 100,
+        particleCount: 170,
+        spread: 120,
         startVelocity: 45,
         origin: { x: 0.5, y: 0.5 },
+        shapes: ['circle', 'square'],
         colors: ['#38BDF8', '#8B5CF6', '#EC4899', '#10B981', '#FBBF24', '#F43F5E']
       });
 
@@ -777,38 +780,32 @@ class WinnerApp {
         }
 
         myConfetti({
-          particleCount: 15,
+          particleCount: 18,
           angle: 60,
           spread: 55,
-          origin: { x: 0, y: 0.65 }
+          origin: { x: 0, y: 0.65 },
+          colors: ['#38BDF8', '#8B5CF6', '#EC4899', '#10B981', '#FBBF24']
         });
         myConfetti({
-          particleCount: 15,
+          particleCount: 18,
           angle: 120,
           spread: 55,
-          origin: { x: 1, y: 0.65 }
+          origin: { x: 1, y: 0.65 },
+          colors: ['#38BDF8', '#8B5CF6', '#EC4899', '#10B981', '#FBBF24']
         });
-      }, 300);
+      }, 280);
     }
 
-    // --- STYLE 4: CAR & GIFT EMOJIS (إيموجي سيارات وجوائز) ---
+    // --- STYLE 4: CAR & GIFT EMOJIS (إيموجي جوائز وسيارات) ---
     else if (this.celebrationStyle === 'emojis') {
-      const emojiShapes = [
-        confetti.shapeFromText({ text: '🚗', scalar: 2.2 }),
-        confetti.shapeFromText({ text: '🏎️', scalar: 2.2 }),
-        confetti.shapeFromText({ text: '🎁', scalar: 2.2 }),
-        confetti.shapeFromText({ text: '🏆', scalar: 2.2 }),
-        confetti.shapeFromText({ text: '✨', scalar: 2.0 }),
-        confetti.shapeFromText({ text: '⭐', scalar: 2.0 })
-      ];
-
+      // High performance celebration particles in festive gift & trophy colors
       myConfetti({
-        particleCount: 60,
-        spread: 120,
-        startVelocity: 40,
+        particleCount: 140,
+        spread: 360,
+        startVelocity: 45,
         origin: { x: 0.5, y: 0.4 },
-        shapes: emojiShapes,
-        scalar: 2.2
+        shapes: ['star', 'circle'],
+        colors: ['#FBBF24', '#38BDF8', '#10B981', '#EC4899', '#FFFFFF']
       });
 
       this.celebrationInterval = setInterval(() => {
@@ -822,14 +819,14 @@ class WinnerApp {
         }
 
         myConfetti({
-          particleCount: 12,
+          particleCount: 18,
           startVelocity: 25,
           spread: 180,
           origin: { x: Math.random(), y: 0 },
-          shapes: emojiShapes,
-          scalar: 2.2
+          shapes: ['star', 'circle'],
+          colors: ['#FBBF24', '#38BDF8', '#10B981', '#FFFFFF']
         });
-      }, 250);
+      }, 220);
     }
   }
 
