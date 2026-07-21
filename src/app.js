@@ -54,6 +54,7 @@ class WinnerApp {
     this.namesCountBadge = document.getElementById('namesCountBadge');
     this.winnersCountBadge = document.getElementById('winnersCountBadge');
     this.winnersList = document.getElementById('winnersList');
+    this.miniWinnersPills = document.getElementById('miniWinnersPills');
 
     this.mainContent = document.getElementById('mainContent');
     this.panelSection = document.getElementById('panelSection');
@@ -674,22 +675,35 @@ class WinnerApp {
   }
 
   renderWinners() {
-    if (!this.winnersList) return;
-
     if (!this.winners.length) {
-      this.winnersList.innerHTML = '<div class="empty-winners">لم يتم اختيار أي فائز بعد 🎁</div>';
+      if (this.winnersList) {
+        this.winnersList.innerHTML = '<div class="empty-winners">لم يتم اختيار أي فائز بعد 🎁</div>';
+      }
+      if (this.miniWinnersPills) {
+        this.miniWinnersPills.innerHTML = '<span class="mwb-empty">لم يتم اختيار أي فائز بعد 🎁</span>';
+      }
       return;
     }
 
-    this.winnersList.innerHTML = this.winners.map((w, idx) => `
-      <div class="winner-item">
-        <div>
-          <span class="winner-item-name">#${this.winners.length - idx} ${w.name}</span>
-          ${w.prize ? `<div style="font-size:0.75rem; color:#fbbf24; margin-top:2px;">🎁 الجائزة: ${w.prize}</div>` : ''}
+    if (this.winnersList) {
+      this.winnersList.innerHTML = this.winners.map((w, idx) => `
+        <div class="winner-item">
+          <div>
+            <span class="winner-item-name">#${this.winners.length - idx} ${w.name}</span>
+            ${w.prize ? `<div style="font-size:0.75rem; color:#fbbf24; margin-top:2px;">🎁 الجائزة: ${w.prize}</div>` : ''}
+          </div>
+          <span class="winner-item-time">${w.time}</span>
         </div>
-        <span class="winner-item-time">${w.time}</span>
-      </div>
-    `).join('');
+      `).join('');
+    }
+
+    if (this.miniWinnersPills) {
+      this.miniWinnersPills.innerHTML = this.winners.map((w, idx) => `
+        <span class="mwb-pill" title="${w.prize ? 'الجائزة: ' + w.prize : ''}">
+          🏆 #${this.winners.length - idx} ${w.name}
+        </span>
+      `).join('');
+    }
   }
 
   updateBadges() {

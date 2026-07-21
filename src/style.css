@@ -134,8 +134,8 @@ body {
 }
 
 .main-content.panel-collapsed .wheel-wrapper {
-  max-width: calc(100vh - 190px);
-  max-height: calc(100vh - 190px);
+  max-width: calc(100vh - 220px);
+  max-height: calc(100vh - 220px);
 }
 
 /* Active Contest & Prize Banner */
@@ -207,8 +207,8 @@ body {
   width: 100%;
   flex: 1;
   min-height: 0;
-  max-width: calc(100vh - 200px);
-  max-height: calc(100vh - 200px);
+  max-width: calc(100vh - 220px);
+  max-height: calc(100vh - 220px);
   aspect-ratio: 1 / 1;
   z-index: 2;
   margin: auto;
@@ -278,7 +278,7 @@ canvas#wheelCanvas {
 .wheel-stats {
   display: flex;
   gap: 0.75rem;
-  margin-top: 0.5rem;
+  margin-top: 0.3rem;
   z-index: 2;
   flex-wrap: wrap;
   justify-content: center;
@@ -309,6 +309,66 @@ canvas#wheelCanvas {
   font-weight: 800;
   color: var(--accent-cyan);
   font-size: 0.9rem;
+}
+
+/* Compact Live Winners Ribbon */
+.mini-winners-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  padding: 0.3rem 0.85rem;
+  border-radius: 2rem;
+  margin-top: 0.4rem;
+  max-width: 100%;
+  width: auto;
+  z-index: 5;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}
+
+.mwb-title {
+  font-weight: 800;
+  font-size: clamp(0.725rem, 1.5vw, 0.8rem);
+  color: var(--accent-gold);
+  white-space: nowrap;
+}
+
+.mini-winners-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  max-width: clamp(200px, 60vw, 550px);
+  scrollbar-width: thin;
+  padding: 0.1rem 0;
+}
+
+.mwb-pill {
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #ffffff;
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  font-size: clamp(0.7rem, 1.5vw, 0.775rem);
+  font-weight: 700;
+  white-space: nowrap;
+  animation: fadeInPill 0.3s ease-out;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@keyframes fadeInPill {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.mwb-empty {
+  color: var(--text-muted);
+  font-size: 0.75rem;
 }
 
 /* Control Panel Section */
