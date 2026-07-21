@@ -109,10 +109,10 @@ class AdminApp {
     this.celebrationDurationSelect = document.getElementById("celebrationDurationSelect");
     this.victorySoundSelect = document.getElementById("victorySoundSelect");
 
-    this.contestTitleInput = document.getElementById("contestTitleInput");
-    this.prizeTitleInput = document.getElementById("prizeTitleInput");
-    this.updateTitleBtn = document.getElementById("updateTitleBtn");
-    this.updatePrizeBtn = document.getElementById("updatePrizeBtn");
+    this.contestTitleInputs = document.querySelectorAll(".contest-title-input");
+    this.prizeTitleInputs = document.querySelectorAll(".prize-title-input");
+    this.updateTitleBtns = document.querySelectorAll(".btn-update-title");
+    this.updatePrizeBtns = document.querySelectorAll(".btn-update-prize");
     this.prizesTextarea = document.getElementById("prizesTextarea");
     this.loadPrizesToWheelBtn = document.getElementById("loadPrizesToWheelBtn");
 
@@ -241,11 +241,11 @@ class AdminApp {
     if (this.namesTextarea) {
       this.namesTextarea.value = this.names.join("\n");
     }
-    if (this.contestTitleInput) {
-      this.contestTitleInput.value = this.contestTitle;
+    if (this.contestTitleInputs) {
+      this.contestTitleInputs.forEach((el) => (el.value = this.contestTitle));
     }
-    if (this.prizeTitleInput) {
-      this.prizeTitleInput.value = this.prizeTitle;
+    if (this.prizeTitleInputs) {
+      this.prizeTitleInputs.forEach((el) => (el.value = this.prizeTitle));
     }
     if (this.prizesTextarea) {
       this.prizesTextarea.value = this.prizesList.join("\n");
@@ -367,24 +367,38 @@ class AdminApp {
     }
 
     // Independent Contest Title Update
-    if (this.updateTitleBtn) {
-      this.updateTitleBtn.addEventListener("click", () => {
-        const title = this.contestTitleInput ? this.contestTitleInput.value.trim() : "";
-        if (title) {
-          this.contestTitle = title;
-          this.saveState();
-          alert("تم تحديث اسم المسابقة بنجاح 📌");
-        }
+    if (this.updateTitleBtns) {
+      this.updateTitleBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const parent = btn.closest(".setting-item");
+          const input = parent ? parent.querySelector(".contest-title-input") : null;
+          const title = input ? input.value.trim() : "";
+          if (title) {
+            this.contestTitle = title;
+            if (this.contestTitleInputs) {
+              this.contestTitleInputs.forEach((el) => (el.value = title));
+            }
+            this.saveState();
+            alert("تم تحديث اسم المسابقة بنجاح 📌");
+          }
+        });
       });
     }
 
     // Independent Single Prize Update
-    if (this.updatePrizeBtn) {
-      this.updatePrizeBtn.addEventListener("click", () => {
-        const prize = this.prizeTitleInput ? this.prizeTitleInput.value.trim() : "";
-        this.prizeTitle = prize;
-        this.saveState();
-        alert("تم تحديث اسم الجائزة المطروحة بالسحب بنجاح 🎁");
+    if (this.updatePrizeBtns) {
+      this.updatePrizeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const parent = btn.closest(".setting-item");
+          const input = parent ? parent.querySelector(".prize-title-input") : null;
+          const prize = input ? input.value.trim() : "";
+          this.prizeTitle = prize;
+          if (this.prizeTitleInputs) {
+            this.prizeTitleInputs.forEach((el) => (el.value = prize));
+          }
+          this.saveState();
+          alert("تم تحديث اسم الجائزة المطروحة بالسحب بنجاح 🎁");
+        });
       });
     }
 
