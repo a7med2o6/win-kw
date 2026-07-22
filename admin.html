@@ -80,11 +80,11 @@
         <div class="mode-switch-card">
           <div class="mode-switch-info">
             <span class="mode-switch-label">⚙️ وضع السحب النشط حالياً:</span>
-            <span id="currentModeBadge" class="mode-badge badge-names">👥 سحب أسماء المشاركين</span>
+            <span id="currentModeBadge" class="mode-badge badge-names">👥 سحب أسماء العملاء</span>
           </div>
           <div class="mode-switch-btns">
-            <button id="setNamesModeBtn" class="btn btn-sm btn-outline active-mode" title="تفعيل وضع سحب أسماء المشاركين">
-              👥 سحب أسماء المشاركين
+            <button id="setCustomersModeBtn" class="btn btn-sm btn-outline active-mode" title="تفعيل وضع سحب أسماء العملاء">
+              👥 سحب العملاء
             </button>
             <button id="setPrizesModeBtn" class="btn btn-sm btn-outline" title="تفعيل وضع سحب الجوائز الفورية">
               🎁 سحب الجوائز الفورية
@@ -93,83 +93,73 @@
         </div>
 
         <div class="tabs-header">
-          <button class="tab-btn active" data-tab="names">
-            <span>📝 الأسماء (<strong id="namesCountBadge">0</strong>)</span>
+          <button class="tab-btn active" data-tab="customers">
+            <span>👥 سحب العملاء (<strong id="customersCountBadge">0</strong>)</span>
           </button>
-          <button class="tab-btn" data-tab="contest">
-            <span>🎁 الجوائز والمسابقة</span>
-          </button>
-          <button class="tab-btn" data-tab="weights">
-            <span>⚖️ الأوزان والنسب</span>
-          </button>
-          <button class="tab-btn" data-tab="winners">
-            <span>🏆 الفائزون (<strong id="winnersCountBadge">0</strong>)</span>
+          <button class="tab-btn" data-tab="prizes">
+            <span>🎁 الجوائز والأوزان (<strong id="prizesCountBadge">0</strong>)</span>
           </button>
           <button class="tab-btn" data-tab="settings">
             <span>⚙️ الإعدادات والحماية</span>
           </button>
         </div>
 
-        <!-- Tab Content 1: Names -->
-        <div id="tab-names" class="tab-content active">
+        <!-- Tab Content 1: Customers -->
+        <div id="tab-customers" class="tab-content active">
           <div class="panel-block">
             <div class="setting-item">
-              <label for="contestTitleNamesInput">📌 عنوان مسابقة سحب الأسماء (يظهر عند سحب المشاركين):</label>
+              <label for="contestTitleCustomersInput">📌 عنوان مسابقة سحب العملاء:</label>
               <div class="input-with-btn">
-                <input type="text" id="contestTitleNamesInput" class="text-input"
+                <input type="text" id="contestTitleCustomersInput" class="text-input"
                   placeholder="مثال: سحب عشوائي للعملاء 👥"
                   value="سحب عشوائي للعملاء" />
-                <button id="updateNamesTitleBtn" class="btn btn-success">حفظ العنوان 📌</button>
+                <button id="updateCustomersTitleBtn" class="btn btn-success">حفظ العنوان 📌</button>
               </div>
             </div>
 
             <div class="setting-item">
-              <label for="prizeTitleInput">🎁 الجائزة المطروحة في هذا السحب:</label>
+              <label for="targetPrizeInput">🎁 الجائزة المطروحة لـسحب العملاء:</label>
               <div class="input-with-btn">
-                <input type="text" id="prizeTitleInput" class="text-input"
+                <input type="text" id="targetPrizeInput" class="text-input"
                   placeholder="مثال: عازل حراري كامل للسيارة 🚗" value="عازل حراري كامل" />
-                <button id="updatePrizeBtn" class="btn btn-success">حفظ الجائزة 🎁</button>
+                <button id="updateTargetPrizeBtn" class="btn btn-success">حفظ الجائزة 🎁</button>
               </div>
             </div>
 
             <div class="label-row" style="margin-top: 0.5rem;">
-              <label for="namesTextarea">قائمة أسماء المشاركين في السحب:</label>
+              <label for="customersTextarea">قائمة أسماء العملاء المشاركين في السحب:</label>
               <div class="preset-dropdown-wrapper">
-                <select id="presetSelect" class="input-select">
+                <select id="presetCustomersSelect" class="input-select">
                   <option value="" disabled selected>نماذج جاهزة ⚡</option>
                   <option value="employees">أسماء تجريبية (10)</option>
-                  <option value="numbers50">أرقام (1 - 50)</option>
-                  <option value="prizes">جوائز مسابقات هافركامب 🎁</option>
+                  <option value="numbers50">أرقام كوبونات (1 - 50)</option>
                 </select>
               </div>
             </div>
 
-            <textarea id="namesTextarea" class="names-textarea admin-textarea"
-              placeholder="أدخل أسماء المشاركين في المسابقة هنا...&#10;كل اسم في سطر جديد&#10;مثال:&#10;أحمد علي&#10;محمد الإبراهيم&#10;سارة الكويتي"></textarea>
+            <textarea id="customersTextarea" class="names-textarea admin-textarea"
+              placeholder="أدخل أسماء العملاء المشاركين هنا...&#10;كل اسم في سطر جديد&#10;مثال:&#10;أحمد علي&#10;محمد الإبراهيم&#10;سارة الكويتي"></textarea>
 
             <div class="action-buttons-grid">
-              <button id="shuffleBtn" class="btn btn-secondary" title="إعادة ترتيب الأسماء عشوائياً">
+              <button id="shuffleCustomersBtn" class="btn btn-secondary" title="إعادة ترتيب الأسماء عشوائياً">
                 🔀 خلط الأسماء
               </button>
-              <button id="clearNamesBtn" class="btn btn-danger" title="مسح القائمة">
+              <button id="clearCustomersBtn" class="btn btn-danger" title="مسح القائمة">
                 🗑️ مسح الكل
               </button>
               <label class="btn btn-outline file-upload-label">
                 📁 استيراد (.txt)
-                <input type="file" id="importFile" accept=".txt" hidden />
+                <input type="file" id="importCustomersFile" accept=".txt" hidden />
               </label>
-              <button id="exportNamesBtn" class="btn btn-outline">
-                💾 تصدير (.txt)
-              </button>
             </div>
           </div>
         </div>
 
-        <!-- Tab Content 2: Contest & Prizes -->
-        <div id="tab-contest" class="tab-content">
+        <!-- Tab Content 2: Prizes & Weights -->
+        <div id="tab-prizes" class="tab-content">
           <div class="panel-block">
             <div class="setting-item">
-              <label for="contestTitlePrizesInput">🎁 عنوان مسابقة سحب الجوائز الفورية (يظهر عند سحب الجوائز):</label>
+              <label for="contestTitlePrizesInput">🎁 عنوان مسابقة سحب الجوائز الفورية:</label>
               <div class="input-with-btn">
                 <input type="text" id="contestTitlePrizesInput" class="text-input"
                   placeholder="مثال: عجلة الجوائز الفورية — هافركامب 🎁"
@@ -178,81 +168,79 @@
               </div>
             </div>
 
+            <!-- Combined Prizes & Weights List Editor -->
             <div class="setting-item">
-              <label for="prizeTitleInputTab2">الجائزة المطروحة في هذا السحب:</label>
-              <div class="input-with-btn">
-                <input type="text" id="prizeTitleInputTab2" class="text-input prize-title-input"
-                  placeholder="مثال: عازل حراري كامل للسيارة 🚗" value="عازل حراري كامل" />
-                <button class="btn btn-success btn-update-prize">حفظ الجائزة 🎁</button>
-              </div>
-            </div>
-
-            <div class="setting-item flex-fill">
-              <label for="prizesTextarea">قائمة الجوائز كقطاعات في العجلة (كل جائزة في سطر):</label>
-              <textarea id="prizesTextarea" class="names-textarea admin-textarea"
-                placeholder="أدخل قائمة الجوائز هنا...&#10;جائزة بكل سطر&#10;مثال:&#10;عازل حراري كامل 🚗&#10;حماية نانو سيراميك 🛡️&#10;تظليل زجاج أمامي 🚘"></textarea>
-              <button id="loadPrizesToWheelBtn" class="btn btn-success btn-full">
-                🎡 تحميل الجوائز إلى العجلة (تفعيل وضع الجوائز)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab Content 3: Prize Weights -->
-        <div id="tab-weights" class="tab-content">
-          <div class="panel-block">
-            <div id="prizeWeightsEmptyMsg" class="weights-empty-msg">
-              <div class="weights-empty-icon">⚖️</div>
-              <p>قم بتحميل قائمة الجوائز إلى العجلة أولاً من تبويب <strong>🎁 الجوائز</strong> لتظهر هنا أوزان كل جائزة.
-              </p>
-            </div>
-            <div id="prizeWeightsSection" style="display:none; flex-direction:column; gap:0.6rem;">
               <div class="label-row weights-quick-presets">
-                <span>⚖️ نسبة وتوزيع أوزان الفوز:</span>
+                <label>⚖️ قائمة الجوائز وتوزيع نسب الفوز:</label>
                 <div class="weights-preset-btns">
+                  <select id="presetPrizesSelect" class="input-select btn-xs" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">
+                    <option value="" disabled selected>نماذج جوائز ⚡</option>
+                    <option value="prizes_default">جوائز هافركامب 🎁</option>
+                    <option value="prizes_discounts">خصومات وهدايا 🏷️</option>
+                  </select>
                   <button id="resetWeightsBtn" class="btn btn-xs btn-outline">تساوي الكل ⚖️</button>
                   <button id="jackpotWeightsBtn" class="btn btn-xs btn-outline">الجائزة الكبرى 🏆</button>
                 </div>
               </div>
-              <p class="weights-hint">اضغط على ➕ أو ➖ أو حرك المؤشر أو اكتب الرقم مباشرة لتعديل احتمال فوز الجائزة.</p>
-              <div id="prizeWeightsList" class="prize-weights-list"></div>
+              <p class="weights-hint">أضف الجوائز واضبط نسبة احتمال فوز كل جائزة مباشرة. تظهر هذه الجوائز كقطاعات على العجلة عند سحب الجوائز الفورية.</p>
+
+              <!-- Dynamic Prize Items List -->
+              <div id="prizesEditorList" class="prize-weights-list" style="margin-top: 0.75rem;"></div>
+
+              <!-- Add New Prize Row -->
+              <div class="add-prize-row" style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+                <input type="text" id="newPrizeNameInput" class="text-input" placeholder="اسم الجائزة الجديدة..." />
+                <button id="addPrizeBtn" class="btn btn-success" style="white-space: nowrap;">➕ إضافة جائزة</button>
+              </div>
+
+              <!-- Action Buttons Bar for Prizes -->
+              <div class="action-buttons-grid" style="margin-top: 1.25rem;">
+                <button id="savePrizesBtn" class="btn btn-success" style="grid-column: span 2;">
+                  💾 حفظ الجوائز والأوزان الحالية 📌
+                </button>
+                <label class="btn btn-outline file-upload-label">
+                  📁 استيراد ملف جوائز (.json)
+                  <input type="file" id="importPrizesFile" accept=".json" hidden />
+                </label>
+                <button id="exportPrizesBtn" class="btn btn-outline">
+                  📥 تصدير ملف الجوائز (.json)
+                </button>
+              </div>
             </div>
+
           </div>
         </div>
 
-        <!-- Tab Content 4: Winners -->
-        <div id="tab-winners" class="tab-content">
-          <div class="panel-block">
-            <div class="label-row">
-              <span>سجل الفائزين بالسحب:</span>
-              <button id="clearWinnersBtn" class="btn btn-xs btn-danger">مسح السجل</button>
-            </div>
-
-            <div id="winnersList" class="winners-list">
-              <div class="empty-winners">لم يتم اختيار أي فائز بعد 🎁</div>
-            </div>
-
-            <button id="exportWinnersBtn" class="btn btn-outline btn-full">
-              📥 تصدير قائمة الفائزين (.txt)
-            </button>
-          </div>
-        </div>
-
-        <!-- Tab Content 5: Settings & Password Lock -->
+        <!-- Tab Content 3: Settings & Password Lock -->
         <div id="tab-settings" class="tab-content">
           <div class="panel-block">
 
-            <!-- Spin Speed Setting -->
+            <!-- 1. Spin Duration Setting -->
             <div class="setting-item">
-              <label>سرعة ومدة دوران العجلة (Spin Speed):</label>
-              <div class="speed-presets-grid">
-                <button class="btn btn-outline speed-preset-btn" data-speed="3">🚀 سريع (3ث)</button>
-                <button class="btn btn-outline speed-preset-btn active" data-speed="5">⚡ عادي (5ث)</button>
-                <button class="btn btn-outline speed-preset-btn" data-speed="9">🐢 تشويقي (9ث)</button>
+              <label>⏱️ مدة دوران العجلة (Spin Duration):</label>
+              <div class="speed-presets-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <button class="btn btn-outline duration-preset-btn" data-duration="3">⚡ 3ث</button>
+                <button class="btn btn-outline duration-preset-btn active" data-duration="5">⚡ 5ث</button>
+                <button class="btn btn-outline duration-preset-btn" data-duration="9">🐢 9ث</button>
+                <button class="btn btn-outline duration-preset-btn" data-duration="12">⏳ 12ث</button>
               </div>
               <div class="slider-row">
-                <span>المدة المخصصة: <strong id="durationValue">5</strong> ثوانٍ</span>
-                <input type="range" id="spinDuration" min="2" max="15" value="5" class="slider-input" />
+                <span>المدة المستغرقة: <strong id="durationValue">5</strong> ثوانٍ</span>
+                <input type="range" id="spinDuration" min="2" max="20" value="5" class="slider-input" />
+              </div>
+            </div>
+
+            <!-- 2. Spin Speed / Rotations Setting -->
+            <div class="setting-item">
+              <label>⚡ سرعة شدة الدوران (عدد اللفات / Spin Speed):</label>
+              <div class="speed-presets-grid">
+                <button class="btn btn-outline speed-rot-preset-btn" data-rotations="4">🐢 هادئة (4 لفات)</button>
+                <button class="btn btn-outline speed-rot-preset-btn active" data-rotations="8">⚡ متوازنة (8 لفات)</button>
+                <button class="btn btn-outline speed-rot-preset-btn" data-rotations="14">🚀 فائقة (14 لفة)</button>
+              </div>
+              <div class="slider-row">
+                <span>عدد اللفات الكاملة: <strong id="rotationsValue">8</strong> دورات</span>
+                <input type="range" id="spinRotations" min="3" max="25" value="8" class="slider-input" />
               </div>
             </div>
 
@@ -303,8 +291,15 @@
             <div class="setting-item checkbox-setting">
               <label for="autoRemoveCheck">
                 <input type="checkbox" id="autoRemoveCheck" />
-                <span>تفعيل الاستبعاد التلقائي للفائز بعد الفوز (في وضع الأسماء)</span>
+                <span>تفعيل الاستبعاد التلقائي للفائز بعد الفوز (في سحب العملاء)</span>
               </label>
+            </div>
+
+            <!-- Save All Settings Button -->
+            <div style="margin-top: 1.25rem; margin-bottom: 1.25rem;">
+              <button id="saveSettingsBtn" class="btn btn-success btn-full" style="padding: 0.75rem; font-size: 1.05rem;">
+                💾 حفظ كافة الإعدادات والتفضيلات 📌
+              </button>
             </div>
 
             <!-- Panel Password Lock -->

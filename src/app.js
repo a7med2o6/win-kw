@@ -5,57 +5,62 @@ import { WheelRenderer } from "./wheel.js";
 // Predefined Haverkamp Presets
 const PRESETS = {
   employees: [
-    "اسم 1 ",
-    "اسم 2 ",
-    " اسم 3 ",
-    " اسم 4 ",
-    "اسم 5 ",
-    "اسم 6 ",
-    "اسم 7 ",
-    " اسم 8 ",
-    " اسم 9 ",
-    " اسم 10 ",
+    "أحمد علي",
+    "محمد الإبراهيم",
+    "عبدالله العتيبي",
+    "سارة الكويتي",
+    "فهد الشمري",
+    "خالد المطيري",
+    "فاطمة العنزي",
+    "عمر الهاجري",
+    "مريم الدوسري",
+    "يوسف الكندري",
   ],
   numbers50: Array.from({ length: 50 }, (_, i) => `كوبون رقم ${i + 1001}`),
   prizes: [
-    "عازل حراري",
-    "حماية جام",
-    "غسيل داخلي",
-    "غسيل خارجي",
-    "حظ سعيد",
-    "عطر H1",
-    "عطر H2",
-    "عطر H3",
-    "عطر H4",
-    "عطر H5",
-    "عطر يونيك",
-    "ميدالية",
-    "خصم 10٪",
-    "خصم 25٪",
-    "جرب مرة اخري",
+    "عازل حراري كامل 🚗",
+    "حماية نانو سيراميك 🛡️",
+    "تظليل زجاج أمامي 🚘",
+    "غسيل داخلي شامل 🧼",
+    "غسيل وتلميع خارجي ✨",
+    "عطر H1 الفاخر 🧴",
+    "عطر H2 الفاخر 🧴",
+    "ميدالية هافركامب 🗝️",
+    "خصم 10٪ على الحماية 🏷️",
+    "خصم 25٪ على العازل 🏷️",
+    "حظ سعيد المرة القادمة 🎁",
   ],
 };
 
 class WinnerApp {
   constructor() {
-    this.names = [];
-    this.winners = [];
-    this.duration = 5; // seconds
-    this.autoRemove = false;
-    this.isPrizeMode = false;
+    // Customer Draw State
+    this.customers = [];
+    this.contestTitleCustomers = "سحب عشوائي للعملاء";
+    this.targetPrize = "عازل حراري كامل";
+
+    // Instant Prize Draw State
+    this.prizes = [];
     this.prizeWeights = [];
-    this.styleMode = "vibrant";
-    this.contestTitleNames = "سحب عشوائي للعملاء";
     this.contestTitlePrizes = "عجلة الجوائز الفورية";
-    this.prizeTitle = "عازل حراري";
-    this.prizesList = [...PRESETS.prizes];
-    this.lastWinner = null;
-    this.lastWinnerIndex = -1;
+
+    // Live In-Memory Session Winners (Shown ONLY under the wheel during active presentation)
+    this.sessionWinners = [];
+
+    // System Settings & Modes
+    this.isPrizeMode = false;
+    this.duration = 5; // seconds
+    this.rotations = 8; // rotations count (speed)
+    this.autoRemove = false;
+    this.styleMode = "vibrant";
 
     // Celebration Customization Settings
     this.celebrationStyle = "fireworks";
     this.celebrationDuration = "10000";
     this.victorySound = "fanfare";
+
+    this.lastWinner = null;
+    this.lastWinnerIndex = -1;
 
     this.autoDismissTimer = null;
     this.animTimerId = null;
@@ -73,17 +78,20 @@ class WinnerApp {
     this.listenForRemoteUpdates();
   }
 
+  get activeItems() {
+    return this.isPrizeMode ? this.prizes : this.customers;
+  }
+
   get contestTitle() {
     return this.isPrizeMode
       ? (this.contestTitlePrizes || "عجلة الجوائز الفورية")
-      : (this.contestTitleNames || "سحب عشوائي للعملاء");
+      : (this.contestTitleCustomers || "سحب عشوائي للعملاء");
   }
 
   initDOM() {
     this.canvas = document.getElementById("wheelCanvas");
     this.spinBtn = document.getElementById("spinBtn");
     this.namesCountBadge = document.getElementById("namesCountBadge");
-    this.winnersCountBadge = document.getElementById("winnersCountBadge");
     this.wheelStats = document.querySelector(".wheel-stats");
     this.miniWinnersBar = document.getElementById("miniWinnersBar");
     this.miniWinnersPills = document.getElementById("miniWinnersPills");
@@ -93,12 +101,18 @@ class WinnerApp {
     this.fullscreenBtn = document.getElementById("fullscreenBtn");
     this.openAdminBtn = document.getElementById("openAdminBtn");
 
+    this.presentationModeBadge = document.getElementById("presentationModeBadge");
+    this.bannerContestIcon = document.getElementById("bannerContestIcon");
+    this.bannerContestLabel = document.getElementById("bannerContestLabel");
     this.activeContestName = document.getElementById("activeContestName");
     this.activePrizeName = document.getElementById("activePrizeName");
     this.activePrizeContainer = document.getElementById("activePrizeContainer");
     this.headerMainTitle = document.getElementById("headerMainTitle");
 
-    // Winner Modal & Top Layer Canvas
+    this.statsCountIcon = document.getElementById("statsCountIcon");
+    this.statsCountLabel = document.getElementById("statsCountLabel");
+
+    // Winner Modal & Canvas
     this.winnerModal = document.getElementById("winnerModal");
     this.modalConfettiCanvas = document.getElementById("modalConfettiCanvas");
     this.closeModalBtn = document.getElementById("closeModalBtn");
@@ -114,7 +128,7 @@ class WinnerApp {
 
   initWheel() {
     this.wheel = new WheelRenderer(this.canvas, {
-      items: this.names,
+      items: this.activeItems,
       duration: this.duration * 1000,
       styleMode: this.styleMode,
       onWin: (winner, index) => this.handleWin(winner, index),
@@ -136,39 +150,49 @@ class WinnerApp {
 
   loadState() {
     try {
-      const savedNames = localStorage.getItem("draw_names");
-      if (savedNames) {
-        this.names = JSON.parse(savedNames);
+      localStorage.removeItem("draw_customer_winners");
+      localStorage.removeItem("draw_prize_winners");
+      localStorage.removeItem("draw_winners");
+
+      const savedIsPrizeMode = localStorage.getItem("draw_is_prize_mode") === "true";
+      this.isPrizeMode = savedIsPrizeMode;
+
+      // 1. Customer Draw Data
+      const savedCustomers = localStorage.getItem("draw_customers");
+      const savedOldNames = localStorage.getItem("draw_names");
+      if (savedCustomers) {
+        this.customers = JSON.parse(savedCustomers);
+      } else if (savedOldNames && !savedIsPrizeMode) {
+        this.customers = JSON.parse(savedOldNames);
       } else {
-        this.names = [...PRESETS.employees];
+        this.customers = [...PRESETS.employees];
       }
 
-      const savedWinners = localStorage.getItem("draw_winners");
-      if (savedWinners) {
-        this.winners = JSON.parse(savedWinners);
-      }
-
-      const savedDuration = localStorage.getItem("draw_duration");
-      if (savedDuration) {
-        this.duration = parseInt(savedDuration, 10);
-      }
-
-      const savedStyleMode = localStorage.getItem("draw_style");
-      if (savedStyleMode) {
-        this.styleMode = savedStyleMode;
-      }
-
-      const savedAutoRemove = localStorage.getItem("draw_autoremove");
-      if (savedAutoRemove !== null) {
-        this.autoRemove = savedAutoRemove === "true";
-      }
-
-      const savedNamesTitle = localStorage.getItem("draw_contest_title_names");
+      const savedCustTitle = localStorage.getItem("draw_contest_title_customers");
       const savedOldTitle = localStorage.getItem("draw_contest_title");
-      if (savedNamesTitle) {
-        this.contestTitleNames = savedNamesTitle;
+      if (savedCustTitle) {
+        this.contestTitleCustomers = savedCustTitle;
       } else if (savedOldTitle) {
-        this.contestTitleNames = savedOldTitle;
+        this.contestTitleCustomers = savedOldTitle;
+      }
+
+      const savedTargetPrize = localStorage.getItem("draw_target_prize");
+      const savedOldSinglePrize = localStorage.getItem("draw_single_prize");
+      if (savedTargetPrize) {
+        this.targetPrize = savedTargetPrize;
+      } else if (savedOldSinglePrize) {
+        this.targetPrize = savedOldSinglePrize;
+      }
+
+      // 2. Instant Prize Draw Data
+      const savedPrizes = localStorage.getItem("draw_prizes");
+      const savedOldPrizes = localStorage.getItem("draw_contest_prizes");
+      if (savedPrizes) {
+        this.prizes = JSON.parse(savedPrizes);
+      } else if (savedOldPrizes) {
+        this.prizes = JSON.parse(savedOldPrizes);
+      } else {
+        this.prizes = [...PRESETS.prizes];
       }
 
       const savedPrizesTitle = localStorage.getItem("draw_contest_title_prizes");
@@ -176,52 +200,49 @@ class WinnerApp {
         this.contestTitlePrizes = savedPrizesTitle;
       }
 
-      const savedPrizeTitle = localStorage.getItem("draw_single_prize");
-      if (savedPrizeTitle !== null) {
-        this.prizeTitle = savedPrizeTitle;
-      }
-
-      const savedIsPrizeMode = localStorage.getItem("draw_is_prize_mode");
-      if (savedIsPrizeMode !== null) {
-        this.isPrizeMode = savedIsPrizeMode === "true";
-      }
-
-      const savedPrizes = localStorage.getItem("draw_contest_prizes");
-      if (savedPrizes) {
-        this.prizesList = JSON.parse(savedPrizes);
-        if (this.isPrizeMode && Array.isArray(this.prizesList) && this.prizesList.length > 0) {
-          this.names = [...this.prizesList];
-          try {
-            const savedWeightsRaw = localStorage.getItem("draw_prize_weights");
-            if (savedWeightsRaw) {
-              const parsed = JSON.parse(savedWeightsRaw);
-              if (Array.isArray(parsed)) {
-                this.prizeWeights = parsed.slice(0, this.prizesList.length);
-                while (this.prizeWeights.length < this.prizesList.length) {
-                  this.prizeWeights.push(10);
-                }
-              } else {
-                this.prizeWeights = this.prizesList.map(() => 10);
-              }
-            } else {
-              this.prizeWeights = this.prizesList.map(() => 10);
+      const savedWeightsRaw = localStorage.getItem("draw_prize_weights");
+      if (savedWeightsRaw) {
+        try {
+          const parsed = JSON.parse(savedWeightsRaw);
+          if (Array.isArray(parsed)) {
+            this.prizeWeights = parsed
+              .map((w) => {
+                const n = Number(w);
+                return isNaN(n) || n < 0 ? 10 : n;
+              })
+              .slice(0, this.prizes.length);
+            while (this.prizeWeights.length < this.prizes.length) {
+              this.prizeWeights.push(10);
             }
-          } catch (e) {
-            this.prizeWeights = this.prizesList.map(() => 10);
+          } else {
+            this.prizeWeights = this.prizes.map(() => 10);
           }
+        } catch (e) {
+          this.prizeWeights = this.prizes.map(() => 10);
         }
+      } else {
+        this.prizeWeights = this.prizes.map(() => 10);
+        localStorage.setItem("draw_prize_weights", JSON.stringify(this.prizeWeights));
       }
 
-      // Celebration Settings
+      // 3. Settings
+      const savedDuration = localStorage.getItem("draw_duration");
+      if (savedDuration) this.duration = parseInt(savedDuration, 10);
+
+      const savedRotations = localStorage.getItem("draw_rotations");
+      if (savedRotations) this.rotations = parseInt(savedRotations, 10);
+
+      const savedStyleMode = localStorage.getItem("draw_style");
+      if (savedStyleMode) this.styleMode = savedStyleMode;
+
+      const savedAutoRemove = localStorage.getItem("draw_autoremove");
+      if (savedAutoRemove !== null) this.autoRemove = savedAutoRemove === "true";
+
       const savedCelStyle = localStorage.getItem("draw_celebration_style");
-      if (savedCelStyle) {
-        this.celebrationStyle = savedCelStyle;
-      }
+      if (savedCelStyle) this.celebrationStyle = savedCelStyle;
 
       const savedCelDuration = localStorage.getItem("draw_celebration_duration");
-      if (savedCelDuration) {
-        this.celebrationDuration = savedCelDuration;
-      }
+      if (savedCelDuration) this.celebrationDuration = savedCelDuration;
 
       const savedVictorySound = localStorage.getItem("draw_victory_sound");
       if (savedVictorySound) {
@@ -229,38 +250,53 @@ class WinnerApp {
         soundManager.setSoundStyle(savedVictorySound);
       }
     } catch (e) {
-      console.warn("Failed loading localStorage:", e);
-      this.names = [...PRESETS.employees];
+      console.warn("Failed loading localStorage state:", e);
+      this.customers = [...PRESETS.employees];
+      this.prizes = [...PRESETS.prizes];
     }
   }
 
   saveState() {
     try {
-      localStorage.setItem("draw_names", JSON.stringify(this.names));
-      localStorage.setItem("draw_winners", JSON.stringify(this.winners));
+      localStorage.setItem("draw_customers", JSON.stringify(this.customers));
+      localStorage.setItem("draw_contest_title_customers", this.contestTitleCustomers);
+      localStorage.setItem("draw_target_prize", this.targetPrize);
+
+      localStorage.setItem("draw_prizes", JSON.stringify(this.prizes));
+      localStorage.setItem("draw_prize_weights", JSON.stringify(this.prizeWeights));
+      localStorage.setItem("draw_contest_title_prizes", this.contestTitlePrizes);
+
+      localStorage.setItem("draw_is_prize_mode", this.isPrizeMode ? "true" : "false");
       localStorage.setItem("draw_duration", this.duration);
+      localStorage.setItem("draw_rotations", this.rotations || 8);
       localStorage.setItem("draw_style", this.styleMode);
       localStorage.setItem("draw_autoremove", this.autoRemove);
-      localStorage.setItem("draw_contest_title_names", this.contestTitleNames);
-      localStorage.setItem("draw_contest_title_prizes", this.contestTitlePrizes);
-      localStorage.setItem("draw_contest_title", this.contestTitle);
-      localStorage.setItem("draw_single_prize", this.prizeTitle);
-      localStorage.setItem("draw_contest_prizes", JSON.stringify(this.prizesList));
-      localStorage.setItem("draw_prize_weights", JSON.stringify(this.prizeWeights || []));
-      localStorage.setItem("draw_is_prize_mode", this.isPrizeMode ? "true" : "false");
 
       localStorage.setItem("draw_celebration_style", this.celebrationStyle);
       localStorage.setItem("draw_celebration_duration", this.celebrationDuration);
       localStorage.setItem("draw_victory_sound", this.victorySound);
 
-      // Broadcast changes to admin tab
+      // Clean up legacy winners from localStorage
+      localStorage.removeItem("draw_customer_winners");
+      localStorage.removeItem("draw_prize_winners");
+      localStorage.removeItem("draw_winners");
+
       this.channel.postMessage({ type: "STATE_UPDATED" });
     } catch (e) {
-      console.warn("Failed saving localStorage:", e);
+      console.warn("Failed saving localStorage state:", e);
     }
   }
 
   bindEvents() {
+    // Mode Badge Click (quick switch on presentation screen)
+    if (this.presentationModeBadge) {
+      this.presentationModeBadge.addEventListener("click", () => {
+        this.isPrizeMode = !this.isPrizeMode;
+        this.saveState();
+        this.updateUI();
+      });
+    }
+
     // Winner Card Generator Button
     if (this.downloadWinnerCardBtn) {
       this.downloadWinnerCardBtn.addEventListener("click", (e) => {
@@ -268,7 +304,7 @@ class WinnerApp {
         this.generateWinnerCardImage(
           this.lastWinner,
           this.contestTitle,
-          this.prizeTitle,
+          this.isPrizeMode ? this.lastWinner : this.targetPrize,
         );
       });
     }
@@ -286,7 +322,7 @@ class WinnerApp {
       });
     }
 
-    // Fullscreen Toggle & Hide Admin / Sound buttons during fullscreen
+    // Fullscreen Toggle
     if (this.fullscreenBtn) {
       this.fullscreenBtn.addEventListener("click", () => {
         if (!document.fullscreenElement) {
@@ -307,7 +343,7 @@ class WinnerApp {
       }
     });
 
-    // Winner Modal Dismiss (Click anywhere to close)
+    // Winner Modal Actions & Dismissal
     if (this.winnerModal) {
       this.winnerModal.addEventListener("click", (e) => {
         if (e.target.id === "downloadWinnerCardBtn") return;
@@ -321,13 +357,16 @@ class WinnerApp {
         }
       });
     }
+
+    if (this.closeModalBtn) {
+      this.closeModalBtn.addEventListener("click", () => this.closeWinnerModal());
+    }
   }
 
-  // Weighted random index selection
   weightedRandomIndex() {
     const weights = this.prizeWeights.map((w) => Math.max(0, Number(w) || 0));
     const total = weights.reduce((s, w) => s + w, 0);
-    if (total === 0) return Math.floor(Math.random() * this.names.length);
+    if (total === 0) return Math.floor(Math.random() * this.prizes.length);
     let r = Math.random() * total;
     for (let i = 0; i < weights.length; i++) {
       r -= weights[i];
@@ -337,12 +376,13 @@ class WinnerApp {
   }
 
   excludeWinner() {
+    if (this.isPrizeMode) return;
     if (
       this.lastWinnerIndex !== -1 &&
-      this.lastWinnerIndex < this.names.length
+      this.lastWinnerIndex < this.customers.length
     ) {
-      this.names.splice(this.lastWinnerIndex, 1);
-      if (this.wheel) this.wheel.setItems(this.names);
+      this.customers.splice(this.lastWinnerIndex, 1);
+      if (this.wheel) this.wheel.setItems(this.customers);
       this.updateBadges();
       this.saveState();
     }
@@ -368,7 +408,8 @@ class WinnerApp {
   }
 
   spin() {
-    if (!this.names.length || (this.wheel && this.wheel.isSpinning)) return;
+    const items = this.activeItems;
+    if (!items.length || (this.wheel && this.wheel.isSpinning)) return;
 
     soundManager.init();
     soundManager.startSpinDrumroll();
@@ -377,9 +418,9 @@ class WinnerApp {
 
     const winningIndex = this.isPrizeMode
       ? this.weightedRandomIndex()
-      : Math.floor(Math.random() * this.names.length);
+      : Math.floor(Math.random() * items.length);
 
-    const totalRounds = Math.max(3, Math.floor(this.duration * 1.3));
+    const totalRounds = this.rotations || 8;
     this.wheel.spinToWinner(winningIndex, totalRounds);
   }
 
@@ -388,20 +429,21 @@ class WinnerApp {
     this.lastWinner = winnerName;
     this.lastWinnerIndex = winnerIndex;
 
-    const winnerRecord = {
-      name: winnerName,
-      prize: this.isPrizeMode
-        ? winnerName
-        : this.prizeTitle || "جائزة مسابقة هافركامب",
-      time: new Date().toLocaleTimeString("ar-EG", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-    this.winners.unshift(winnerRecord);
-    this.renderWinners();
+    // In Customer Mode: Display winner ONLY below wheel in live session memory
+    if (!this.isPrizeMode) {
+      const winnerRecord = {
+        name: winnerName,
+        prize: this.targetPrize || "جائزة هافركامب",
+        time: new Date().toLocaleTimeString("ar-EG", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+      this.sessionWinners.unshift(winnerRecord);
+      this.renderWinners();
+    }
+
     this.updateBadges();
-    this.saveState();
 
     soundManager.playWinFanfare(this.victorySound);
 
@@ -410,26 +452,28 @@ class WinnerApp {
     if (this.isPrizeMode) {
       if (this.winnerModalTitle)
         this.winnerModalTitle.textContent = `🎁 الجائزة المسحوبة لـ ${this.contestTitle}!`;
-      if (this.winnerPrizeDisplay)
-        this.winnerPrizeDisplay.style.display = "none";
+      if (this.winnerPrizeDisplay) this.winnerPrizeDisplay.style.display = "none";
+      if (this.excludeWinnerBtn) this.excludeWinnerBtn.style.display = "none";
+      if (this.keepWinnerBtn) {
+        this.keepWinnerBtn.textContent = "✅ إغلاق النافذة";
+        this.keepWinnerBtn.style.display = "inline-flex";
+      }
     } else {
       if (this.winnerModalTitle)
         this.winnerModalTitle.textContent = `مبــــارك الفائز بـ ${this.contestTitle}! 🎉`;
       if (this.winnerPrizeDisplay) {
-        if (this.prizeTitle) {
-          this.winnerPrizeDisplay.textContent = `🎁 الجائزة: ${this.prizeTitle}`;
+        if (this.targetPrize) {
+          this.winnerPrizeDisplay.textContent = `🎁 الجائزة: ${this.targetPrize}`;
           this.winnerPrizeDisplay.style.display = "inline-block";
         } else {
           this.winnerPrizeDisplay.style.display = "none";
         }
       }
-    }
-
-    if (this.excludeWinnerBtn) {
-      this.excludeWinnerBtn.style.display = this.isPrizeMode ? "none" : "";
-    }
-    if (this.keepWinnerBtn) {
-      this.keepWinnerBtn.style.display = this.isPrizeMode ? "none" : "";
+      if (this.excludeWinnerBtn) this.excludeWinnerBtn.style.display = "inline-flex";
+      if (this.keepWinnerBtn) {
+        this.keepWinnerBtn.textContent = "✅ إبقاء الفائز";
+        this.keepWinnerBtn.style.display = "inline-flex";
+      }
     }
 
     if (this.winnerModal) this.winnerModal.showModal();
@@ -483,7 +527,7 @@ class WinnerApp {
     ctx.fillStyle = bgGradient;
     ctx.fillRect(0, 0, 1080, 1080);
 
-    // 2. Decorative Metallic Gold Border
+    // 2. Metallic Gold Border
     ctx.lineWidth = 14;
     ctx.strokeStyle = "#FBBF24";
     ctx.strokeRect(30, 30, 1020, 1020);
@@ -516,13 +560,17 @@ class WinnerApp {
 
     // 4. Winner Trophy Badge & Title
     ctx.font = '80px "Tajawal", sans-serif';
-    ctx.fillText("🏆", 540, 310);
+    ctx.fillText(this.isPrizeMode ? "🎁" : "🏆", 540, 310);
 
     ctx.fillStyle = "#F8FAFC";
     ctx.font = 'bold 44px "Tajawal", sans-serif';
-    ctx.fillText("مبــــارك للفائز بالسحــــب!", 540, 385);
+    ctx.fillText(
+      this.isPrizeMode ? "مبــــارك! الجائزة المسحوبة بالسحب" : "مبــــارك للفائز بالسحــــب!",
+      540,
+      385,
+    );
 
-    // 5. Giant Gold Winner Name Card
+    // 5. Giant Gold Winner Name / Prize Card
     const nameCardBoxY = 430;
     const nameCardBoxHeight = 180;
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
@@ -550,14 +598,14 @@ class WinnerApp {
       currentY += 60;
     }
 
-    if (prizeTitle) {
+    if (prizeTitle && !this.isPrizeMode) {
       ctx.fillStyle = "#FBBF24";
       ctx.font = 'bold 36px "Tajawal", sans-serif';
       ctx.fillText(`🎁 الجائزة: ${prizeTitle}`, 540, currentY);
       currentY += 80;
     }
 
-    // 7. Verification Date & Official Footer Links
+    // 7. Date & Footer
     ctx.beginPath();
     ctx.moveTo(180, 930);
     ctx.lineTo(900, 930);
@@ -585,7 +633,7 @@ class WinnerApp {
     const imgData = cardCanvas.toDataURL("image/png");
     const downloadLink = document.createElement("a");
     downloadLink.href = imgData;
-    downloadLink.download = `بطاقة-فائز-هافركامب-${winnerName}.png`;
+    downloadLink.download = `بطاقة-سحب-هافركامب-${winnerName}.png`;
     downloadLink.click();
   }
 
@@ -686,7 +734,14 @@ class WinnerApp {
   }
 
   renderWinners() {
-    if (!this.winners.length) {
+    if (this.isPrizeMode) {
+      if (this.miniWinnersBar) this.miniWinnersBar.style.display = "none";
+      return;
+    }
+
+    if (this.miniWinnersBar) this.miniWinnersBar.style.display = "flex";
+
+    if (!this.sessionWinners.length) {
       if (this.miniWinnersPills) {
         this.miniWinnersPills.innerHTML =
           '<span class="mwb-empty">لم يتم اختيار أي فائز بعد 🎁</span>';
@@ -695,11 +750,11 @@ class WinnerApp {
     }
 
     if (this.miniWinnersPills) {
-      this.miniWinnersPills.innerHTML = this.winners
+      this.miniWinnersPills.innerHTML = this.sessionWinners
         .map(
           (w, idx) => `
         <span class="mwb-pill" title="${w.prize ? "الجائزة: " + w.prize : ""}">
-          🏆 #${this.winners.length - idx} ${w.name}
+          🏆 #${this.sessionWinners.length - idx} ${w.name}
         </span>
       `,
         )
@@ -708,43 +763,53 @@ class WinnerApp {
   }
 
   updateBadges() {
-    if (this.namesCountBadge)
-      this.namesCountBadge.textContent = this.names.length;
-    if (this.winnersCountBadge)
-      this.winnersCountBadge.textContent = this.winners.length;
+    if (this.namesCountBadge) {
+      this.namesCountBadge.textContent = this.activeItems.length;
+    }
   }
 
   updateUI() {
     if (this.wheel) {
-      this.wheel.setItems(this.names);
+      this.wheel.setItems(this.activeItems);
       this.wheel.setStyleMode(this.styleMode);
       this.wheel.duration = this.duration * 1000;
     }
 
+    // Presentation Mode Badge & Labels
+    if (this.presentationModeBadge) {
+      if (this.isPrizeMode) {
+        this.presentationModeBadge.textContent = "🎁 سحب الجوائز الفورية";
+        this.presentationModeBadge.className = "mode-badge badge-prizes";
+      } else {
+        this.presentationModeBadge.textContent = "👥 سحب العملاء";
+        this.presentationModeBadge.className = "mode-badge badge-names";
+      }
+    }
+
+    if (this.bannerContestIcon) {
+      this.bannerContestIcon.textContent = this.isPrizeMode ? "🎁" : "📌";
+    }
+    if (this.bannerContestLabel) {
+      this.bannerContestLabel.textContent = this.isPrizeMode ? "العجلة:" : "المسابقة:";
+    }
     if (this.activeContestName) {
       this.activeContestName.textContent = this.contestTitle;
     }
 
     if (this.activePrizeName && this.activePrizeContainer) {
-      if (this.prizeTitle) {
-        this.activePrizeName.textContent = this.prizeTitle;
-        this.activePrizeContainer.style.display = "flex";
-      } else {
+      if (this.isPrizeMode) {
         this.activePrizeContainer.style.display = "none";
+      } else {
+        this.activePrizeName.textContent = this.targetPrize || "عازل حراري كامل";
+        this.activePrizeContainer.style.display = "flex";
       }
     }
 
-    if (this.headerMainTitle) {
-      this.headerMainTitle.textContent = `برنامج سحب الفائزين لمسابقات هافركامب`;
+    if (this.statsCountIcon) {
+      this.statsCountIcon.textContent = this.isPrizeMode ? "🎁" : "👥";
     }
-
-    // In Prize mode: Hide participants & winners count badges and live winners ribbon
-    if (this.isPrizeMode) {
-      if (this.wheelStats) this.wheelStats.style.display = "none";
-      if (this.miniWinnersBar) this.miniWinnersBar.style.display = "none";
-    } else {
-      if (this.wheelStats) this.wheelStats.style.display = "flex";
-      if (this.miniWinnersBar) this.miniWinnersBar.style.display = "flex";
+    if (this.statsCountLabel) {
+      this.statsCountLabel.textContent = this.isPrizeMode ? "الجوائز:" : "المشاركون:";
     }
 
     this.renderWinners();

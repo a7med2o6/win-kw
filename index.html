@@ -123,10 +123,13 @@
       <section class="wheel-section">
         <!-- Active Contest & Prize Banner -->
         <div id="activeContestBanner" class="active-contest-banner">
+          <div class="banner-item mode-indicator-item">
+            <span id="presentationModeBadge" class="mode-badge badge-names" style="cursor: pointer;" title="انقر للتبديل السريع بين سحب العملاء والجوائز الفورية">👥 سحب العملاء</span>
+          </div>
           <div class="banner-item">
-            <span class="banner-icon">📌</span>
-            <span class="banner-label">المسابقة:</span>
-            <span id="activeContestName" class="banner-value">توقع نتيجة مباراة إسبانيا والأرجنتين</span>
+            <span class="banner-icon" id="bannerContestIcon">📌</span>
+            <span class="banner-label" id="bannerContestLabel">المسابقة:</span>
+            <span id="activeContestName" class="banner-value">سحب عشوائي للعملاء</span>
           </div>
           <div id="activePrizeContainer" class="banner-item prize-banner-item">
             <span class="banner-icon">🎁</span>
@@ -153,14 +156,9 @@
 
         <div class="wheel-stats">
           <div class="stat-badge">
-            <span class="stat-icon">👥</span>
-            <span class="stat-label">المشاركون:</span>
+            <span class="stat-icon" id="statsCountIcon">👥</span>
+            <span class="stat-label" id="statsCountLabel">المشاركون:</span>
             <span id="namesCountBadge" class="stat-value">0</span>
-          </div>
-          <div class="stat-badge">
-            <span class="stat-icon">🏆</span>
-            <span class="stat-label">الفائزون:</span>
-            <span id="winnersCountBadge" class="stat-value">0</span>
           </div>
         </div>
 
