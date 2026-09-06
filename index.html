@@ -294,7 +294,7 @@
             <div class="timer-banner-item">
               <span class="t-icon">🎯</span>
               <span>الهدف:</span>
-              <strong id="timerTargetSecondsDisplay" class="t-val highlight-cyan">10.00s</strong>
+              <strong id="timerTargetSecondsDisplay" class="t-val highlight-red">10.00s</strong>
             </div>
             <div class="timer-banner-item">
               <span class="t-icon">🎁</span>
@@ -303,132 +303,23 @@
             </div>
           </div>
 
-          <!-- The Digital Stopwatch Arena (High-Tech Arcade Console Redesign) -->
-          <div class="timer-arena-card timer-console-bezel">
-            <!-- 4 Industrial Metallic Corner Hex Bolts -->
-            <div class="bezel-bolt bolt-tl" aria-hidden="true"></div>
-            <div class="bezel-bolt bolt-tr" aria-hidden="true"></div>
-            <div class="bezel-bolt bolt-bl" aria-hidden="true"></div>
-            <div class="bezel-bolt bolt-br" aria-hidden="true"></div>
+          <!-- Real Competition Digital Stopwatch Arena -->
+          <div class="timer-arena-card competition-style">
+            
+            <!-- Real Competition LED Digital Clock Box -->
+            <div class="timer-scoreboard-display">
+              <div class="scoreboard-inner">
+                <!-- Glossy Glass Reflection Sheen -->
+                <div class="glass-glare-sheen" aria-hidden="true"></div>
+                <!-- Subtle LED Matrix / CRT Grid -->
+                <div class="glass-scanlines" aria-hidden="true"></div>
 
-            <!-- Console Top HUD Status Bar -->
-            <div class="console-hud-bar">
-              <div class="hud-item hud-sys">
-                <span id="timerHudSysLed" class="hud-led led-green" title="حالة النظام: متصل"></span>
-                <span class="hud-label">دقة 60FPS</span>
+                <!-- Ghost 88:88.88 Unlit Segments in Background -->
+                <div class="timer-digits-ghost" aria-hidden="true">88:88.88</div>
+
+                <!-- Bright Vivid Red Active Digits -->
+                <div id="timerDigitsDisplay" class="timer-digits">00:00.00</div>
               </div>
-              <div class="hud-item hud-center-brand">
-                <span class="hud-brand-text">HAVERKAMP CHRONO-X</span>
-                <span class="hud-brand-sub">تحدي الـ 10 ثواني الرسمي</span>
-              </div>
-              <div class="hud-item hud-status">
-                <span id="timerHudStatusLed" class="hud-led led-cyan" title="حالة الجلسة"></span>
-                <span id="timerHudModeText" class="hud-label">جاهز للانطلاق</span>
-              </div>
-            </div>
-
-            <!-- Main Interactive Display Cockpit Unit -->
-            <div class="timer-screen-wrapper">
-              <!-- Left Lateral VU-Meter Bar -->
-              <div class="lateral-led-meter meter-left" id="timerMeterLeft" aria-hidden="true" title="مستوى الثواني 1-10">
-                <div class="meter-bar">
-                  <span class="m-tick" data-val="10"></span>
-                  <span class="m-tick" data-val="9"></span>
-                  <span class="m-tick" data-val="8"></span>
-                  <span class="m-tick" data-val="7"></span>
-                  <span class="m-tick" data-val="6"></span>
-                  <span class="m-tick" data-val="5"></span>
-                  <span class="m-tick" data-val="4"></span>
-                  <span class="m-tick" data-val="3"></span>
-                  <span class="m-tick" data-val="2"></span>
-                  <span class="m-tick" data-val="1"></span>
-                </div>
-                <div class="meter-scale-tag">10s</div>
-              </div>
-
-              <!-- Center Dial / Glass Screen Cockpit -->
-              <div class="timer-glass-cockpit">
-                <!-- SVG Circular Neon Gauge Ring (R=150, Circumference = 2*PI*150 = ~942.48) -->
-                <div class="gauge-ring-container">
-                  <svg class="gauge-ring-svg" viewBox="0 0 360 360">
-                    <defs>
-                      <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#38bdf8" />
-                        <stop offset="70%" stop-color="#fbbf24" />
-                        <stop offset="100%" stop-color="#10b981" />
-                      </linearGradient>
-                      <filter id="gaugeNeonGlow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur stdDeviation="5" result="blur" />
-                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                      </filter>
-                    </defs>
-
-                    <!-- Background Track with Subtle Glow -->
-                    <circle class="gauge-track-bg" cx="180" cy="180" r="150" />
-                    <!-- Dynamic Live Arc -->
-                    <circle id="timerGaugeArc" class="gauge-arc-fill" cx="180" cy="180" r="150"
-                      stroke-dasharray="942.48" stroke-dashoffset="942.48" />
-                  </svg>
-
-                  <!-- Dial Target 10s Crown Badge -->
-                  <div class="gauge-target-crown" title="الهدف 10.00 ثانية">
-                    <span class="crown-icon">★</span>
-                    <span class="crown-label">10.00s</span>
-                  </div>
-                </div>
-
-                <!-- Screen Glass Bezel & Digits Readout -->
-                <div class="timer-screen-glass">
-                  <div class="glass-glare-sheen" aria-hidden="true"></div>
-                  <div class="glass-scanlines" aria-hidden="true"></div>
-
-                  <!-- Ghost 88:88.88 Background (Real LED segment realism) -->
-                  <div class="timer-digits-ghost" aria-hidden="true">88:88.88</div>
-
-                  <!-- Active Live Digits Display -->
-                  <div id="timerDigitsDisplay" class="timer-digits">00:00.00</div>
-
-                  <!-- Segment Units Row underneath -->
-                  <div class="timer-units-row" aria-hidden="true">
-                    <div class="unit-box">
-                      <span class="u-en">MIN</span>
-                      <span class="u-ar">دقيقة</span>
-                    </div>
-                    <span class="unit-colon">:</span>
-                    <div class="unit-box box-main">
-                      <span class="u-en">SEC</span>
-                      <span class="u-ar">ثانية</span>
-                    </div>
-                    <span class="unit-colon">.</span>
-                    <div class="unit-box">
-                      <span class="u-en">CS</span>
-                      <span class="u-ar">جزء المئة</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Right Lateral VU-Meter Bar -->
-              <div class="lateral-led-meter meter-right" id="timerMeterRight" aria-hidden="true" title="مستوى الثواني 1-10">
-                <div class="meter-bar">
-                  <span class="m-tick" data-val="10"></span>
-                  <span class="m-tick" data-val="9"></span>
-                  <span class="m-tick" data-val="8"></span>
-                  <span class="m-tick" data-val="7"></span>
-                  <span class="m-tick" data-val="6"></span>
-                  <span class="m-tick" data-val="5"></span>
-                  <span class="m-tick" data-val="4"></span>
-                  <span class="m-tick" data-val="3"></span>
-                  <span class="m-tick" data-val="2"></span>
-                  <span class="m-tick" data-val="1"></span>
-                </div>
-                <div class="meter-scale-tag">10s</div>
-              </div>
-            </div>
-
-            <!-- Horizontal Linear Progress Track -->
-            <div class="timer-progress-track">
-              <div id="timerProgressBarFill" class="timer-progress-fill"></div>
             </div>
 
             <!-- Badges Bar -->
@@ -443,15 +334,10 @@
 
             <!-- Giant 3D Arcade Push Button -->
             <div class="timer-action-wrapper">
-              <div class="arcade-btn-ring">
-                <button id="timerActionBtn" class="btn-arcade-action idle" title="اضغط للبدء أو الإيقاف (أو مسافة من الكيبورد)">
-                  <span class="arcade-btn-halo" aria-hidden="true"></span>
-                  <div class="arcade-btn-content">
-                    <span id="timerActionIcon" class="arcade-btn-icon">⚡</span>
-                    <span id="timerActionBtnText">ابدأ التحدي (10 ثوانٍ)</span>
-                  </div>
-                </button>
-              </div>
+              <button id="timerActionBtn" class="btn-arcade-action idle" title="اضغط للبدء أو الإيقاف (أو مسافة من الكيبورد)">
+                <span id="timerActionIcon" class="arcade-btn-icon">⚡</span>
+                <span id="timerActionBtnText">ابدأ التحدي (10 ثوانٍ)</span>
+              </button>
             </div>
 
             <p class="timer-keyboard-tip">💡 يمكنك أيضاً الضغط على زر المسافة (Spacebar) في لوحة المفاتيح</p>
