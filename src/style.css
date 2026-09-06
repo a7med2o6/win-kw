@@ -1985,80 +1985,420 @@ dialog.password-modal::backdrop {
 }
 
 /* Arena Card */
+/* ==========================================================================
+   HIGH-TECH ARCADE CONSOLE CHASSIS & BEZEL
+   ========================================================================== */
 .timer-arena-card {
-  background: var(--bg-card);
-  border: 1px solid var(--bg-card-border);
-  border-radius: 2rem;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: radial-gradient(circle at 50% 15%, #131b2e 0%, #0a0f1d 55%, #030611 100%);
+  border: 2px solid rgba(251, 191, 36, 0.35);
+  border-radius: 2.25rem;
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(16px);
+  box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8), 0 0 35px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  user-select: none;
 }
 
+/* 4 Industrial Metallic Corner Hex Bolts */
+.bezel-bolt {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e2e8f0 30%, #94a3b8 65%, #334155 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 1px 1px #ffffff;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.bezel-bolt::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 2px;
+  background: #1e293b;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.bolt-tl { top: 14px; left: 16px; }
+.bolt-tr { top: 14px; right: 16px; }
+.bolt-bl { bottom: 14px; left: 16px; }
+.bolt-br { bottom: 14px; right: 16px; }
+
+/* Console Top HUD Panel */
+.console-hud-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.2rem 1.25rem 0.85rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 1.25rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hud-center-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-brand-text {
+  font-family: "Orbitron", "Readex Pro", sans-serif;
+  font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fbbf24;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+.hud-brand-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+}
+
+.hud-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  transition: all 0.2s ease;
+}
+
+.hud-led.led-green {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981, 0 0 14px rgba(16, 185, 129, 0.6);
+}
+
+.hud-led.led-cyan {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.6);
+}
+
+.hud-led.led-amber {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.6);
+}
+
+.hud-led.led-gold {
+  background: #fbbf24;
+  box-shadow: 0 0 12px #fbbf24, 0 0 20px rgba(251, 191, 36, 0.8);
+}
+
+.hud-led.led-red {
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444, 0 0 16px rgba(239, 68, 68, 0.7);
+}
+
+.hud-led.blinking {
+  animation: hudLedBlink 0.6s infinite alternate;
+}
+
+@keyframes hudLedBlink {
+  0% { opacity: 0.3; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ==========================================================================
+   MAIN COCKPIT & CIRCULAR GAUGE DISPLAY
+   ========================================================================== */
+.timer-screen-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  width: 100%;
+  margin-bottom: 1.25rem;
+  position: relative;
+}
+
+/* Lateral VU-Meters */
+.lateral-led-meter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.meter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(3, 7, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.m-tick {
+  width: 16px;
+  height: 11px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  transition: all 0.12s ease;
+}
+
+.m-tick.active {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+}
+
+.m-tick.active.warning {
+  background: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+}
+
+.m-tick.active.danger {
+  background: #ef4444;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 1);
+}
+
+.m-tick.winner {
+  background: #10b981 !important;
+  box-shadow: 0 0 12px #10b981 !important;
+  animation: pulseGold 0.4s infinite alternate;
+}
+
+.meter-scale-tag {
+  font-family: "Orbitron", monospace;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 1px;
+}
+
+/* Center Glass Cockpit */
+.timer-glass-cockpit {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Circular Neon SVG Gauge */
+.gauge-ring-container {
+  position: absolute;
+  top: -24px;
+  left: -24px;
+  right: -24px;
+  bottom: -24px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gauge-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gauge-track-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 10;
+}
+
+.gauge-arc-fill {
+  fill: none;
+  stroke: url(#gaugeGradient);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.05s linear;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
+}
+
+.gauge-target-crown {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  border: 1.5px solid #fbbf24;
+  border-radius: 14px;
+  padding: 2px 10px;
+  font-family: "Orbitron", monospace;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fbbf24;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.4);
+  z-index: 6;
+}
+
+.gauge-target-crown .crown-icon {
+  color: #fbbf24;
+  font-size: 0.85rem;
+}
+
+/* Deep Recessed Screen Glass */
+.timer-screen-glass {
+  background: #02050e;
+  border: 2px solid rgba(56, 189, 248, 0.4);
+  border-radius: 1.75rem;
+  padding: clamp(1.5rem, 3.5vw, 2.25rem) clamp(1rem, 3vw, 2.5rem) 1.25rem clamp(1rem, 3vw, 2.5rem);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(56, 189, 248, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+/* Glass Glare Sheen */
+.glass-glare-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.01) 75%, transparent 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Subtle Glass Scanlines */
+.glass-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0, 0, 0, 0.28) 3px, rgba(0, 0, 0, 0.28) 4px);
+  pointer-events: none;
+  opacity: 0.55;
+  z-index: 3;
+}
+
+/* Unlit Ghost 88:88.88 Digits Layer */
+.timer-digits-ghost {
+  position: absolute;
+  font-family: "Orbitron", "Share Tech Mono", monospace;
+  font-size: clamp(2.8rem, 8vw, 4.8rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: rgba(56, 189, 248, 0.05);
+  user-select: none;
+  direction: ltr;
+  top: clamp(1.5rem, 3.5vw, 2.25rem);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Live Active Digits */
+.timer-digits {
+  font-family: "Orbitron", "Share Tech Mono", monospace;
+  font-size: clamp(2.8rem, 8vw, 4.8rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #38bdf8;
+  text-shadow: 0 0 16px rgba(56, 189, 248, 0.85), 0 0 40px rgba(56, 189, 248, 0.45);
+  user-select: none;
+  direction: ltr;
+  display: inline-block;
+  position: relative;
+  z-index: 2;
+  transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+
+.timer-digits.winner-glow {
+  color: #fbbf24 !important;
+  text-shadow: 0 0 30px rgba(251, 191, 36, 1), 0 0 65px rgba(251, 191, 36, 0.75), 0 0 110px rgba(251, 191, 36, 0.5) !important;
+  animation: pulseGoldText 0.5s infinite alternate;
+}
+
+.timer-digits.near-glow {
+  color: #f59e0b !important;
+  text-shadow: 0 0 28px rgba(245, 158, 11, 0.95), 0 0 60px rgba(245, 158, 11, 0.5) !important;
+}
+
+@keyframes pulseGoldText {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+/* Sub-labels Units Row */
+.timer-units-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.65rem;
+  z-index: 2;
+  position: relative;
+}
+
+.unit-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.unit-box .u-en {
+  font-family: "Orbitron", monospace;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 1px;
+}
+
+.unit-box .u-ar {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.unit-box.box-main .u-en {
+  color: #fbbf24;
+}
+
+.unit-colon {
+  font-family: "Orbitron", monospace;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.25);
+  font-weight: 900;
+}
+
+/* Progress Track */
 .timer-progress-track {
   width: 100%;
   height: 8px;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   overflow: hidden;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .timer-progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #38bdf8, #fbbf24, #10b981);
+  background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 75%, #10b981 100%);
   transition: width 0.05s linear;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
 }
 
-.timer-display-box {
-  background: #050811;
-  border: 2px solid rgba(56, 189, 248, 0.35);
-  border-radius: 1.5rem;
-  padding: 1.5rem clamp(1rem, 4vw, 3rem);
-  width: 100%;
-  margin-bottom: 1.25rem;
-  box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.9), 0 0 30px rgba(56, 189, 248, 0.15);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.timer-digits {
-  font-family: "Share Tech Mono", monospace;
-  font-size: clamp(3.2rem, 9vw, 5.8rem);
-  font-weight: 900;
-  letter-spacing: 3px;
-  color: #38bdf8;
-  text-shadow: 0 0 20px rgba(56, 189, 248, 0.6), 0 0 45px rgba(56, 189, 248, 0.25);
-  user-select: none;
-  direction: ltr;
-  display: inline-block;
-  transition: color 0.2s ease;
-}
-
-.timer-digits.winner-glow {
-  color: #fbbf24 !important;
-  text-shadow: 0 0 30px rgba(251, 191, 36, 0.95), 0 0 70px rgba(251, 191, 36, 0.6) !important;
-  animation: pulseGold 0.6s infinite alternate;
-}
-
-.timer-digits.near-glow {
-  color: #f59e0b !important;
-  text-shadow: 0 0 25px rgba(245, 158, 11, 0.8) !important;
-}
-
-@keyframes pulseGold {
-  from { transform: scale(1); }
-  to { transform: scale(1.04); }
-}
-
+/* Status Badges */
 .timer-badges-row {
   display: flex;
   gap: 0.75rem;
@@ -2070,7 +2410,7 @@ dialog.password-modal::backdrop {
 }
 
 .timer-status-badge {
-  padding: 0.4rem 1.25rem;
+  padding: 0.45rem 1.4rem;
   border-radius: 2rem;
   font-size: 0.95rem;
   font-weight: 700;
@@ -2093,25 +2433,25 @@ dialog.password-modal::backdrop {
   background: rgba(16, 185, 129, 0.25);
   color: #34d399;
   border: 1px solid rgba(16, 185, 129, 0.6);
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
 }
 
 .timer-status-badge.near {
-  background: rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.22);
   color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.5);
+  border: 1px solid rgba(245, 158, 11, 0.55);
 }
 
 .timer-status-badge.close {
-  background: rgba(56, 189, 248, 0.15);
+  background: rgba(56, 189, 248, 0.16);
   color: #7dd3fc;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
 .timer-status-badge.miss {
-  background: rgba(239, 68, 68, 0.18);
+  background: rgba(239, 68, 68, 0.2);
   color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
 @keyframes pulseBadge {
@@ -2120,9 +2460,9 @@ dialog.password-modal::backdrop {
 }
 
 .timer-diff-badge {
-  padding: 0.4rem 0.9rem;
+  padding: 0.45rem 1rem;
   border-radius: 1.5rem;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 800;
   direction: ltr;
 }
@@ -2145,14 +2485,25 @@ dialog.password-modal::backdrop {
   border: 1px solid #ef4444;
 }
 
-/* 3D Arcade Push Button */
+/* ==========================================================================
+   GIANT 3D TACTILE ARCADE PUSH BUTTON
+   ========================================================================== */
 .timer-action-wrapper {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.arcade-btn-ring {
+  display: inline-flex;
+  padding: 8px;
+  border-radius: 3rem;
+  background: radial-gradient(circle, #334155 0%, #1e293b 70%, #0b0f19 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(251, 191, 36, 0.4);
 }
 
 .btn-arcade-action {
-  min-width: 250px;
-  padding: 1.1rem 2.5rem;
+  min-width: 270px;
+  padding: 1.15rem 2.8rem;
   border-radius: 2.5rem;
   font-family: var(--font-family);
   font-size: 1.35rem;
@@ -2163,30 +2514,44 @@ dialog.password-modal::backdrop {
   transition: all 0.12s ease;
   user-select: none;
   position: relative;
+  overflow: hidden;
+}
+
+.arcade-btn-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  position: relative;
+  z-index: 2;
+}
+
+.arcade-btn-icon {
+  font-size: 1.45rem;
 }
 
 .btn-arcade-action.idle {
-  background: linear-gradient(135deg, #059669, #10b981);
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
   color: #ffffff;
-  box-shadow: 0 8px 0 #047857, 0 14px 28px rgba(16, 185, 129, 0.4);
+  box-shadow: 0 8px 0 #047857, 0 16px 30px rgba(16, 185, 129, 0.45);
 }
 
 .btn-arcade-action.running {
-  background: linear-gradient(135deg, #dc2626, #ef4444);
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
   color: #ffffff;
-  box-shadow: 0 8px 0 #991b1b, 0 14px 28px rgba(239, 68, 68, 0.5);
-  animation: pulseRunningBtn 1.2s infinite alternate;
+  box-shadow: 0 8px 0 #991b1b, 0 16px 35px rgba(239, 68, 68, 0.6);
+  animation: pulseRunningBtn 0.9s infinite alternate;
 }
 
 .btn-arcade-action.stopped {
-  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
   color: #ffffff;
-  box-shadow: 0 8px 0 #1d4ed8, 0 14px 28px rgba(56, 189, 248, 0.4);
+  box-shadow: 0 8px 0 #1d4ed8, 0 16px 30px rgba(56, 189, 248, 0.45);
 }
 
 .btn-arcade-action:active {
   transform: translateY(6px);
-  box-shadow: 0 2px 0 currentColor, 0 6px 15px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 0 currentColor, 0 6px 16px rgba(0, 0, 0, 0.5);
 }
 
 @keyframes pulseRunningBtn {
@@ -2197,6 +2562,25 @@ dialog.password-modal::backdrop {
 .timer-keyboard-tip {
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 600px) {
+  .lateral-led-meter {
+    display: none;
+  }
+  .timer-glass-cockpit {
+    max-width: 100%;
+  }
+  .btn-arcade-action {
+    min-width: 220px;
+    padding: 1rem 1.75rem;
+    font-size: 1.15rem;
+  }
+  .console-hud-bar {
+    padding: 0.2rem 0.5rem 0.6rem 0.5rem;
+    font-size: 0.72rem;
+  }
 }
 
 /* Attempts History Ribbon */

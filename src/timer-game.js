@@ -75,6 +75,15 @@ export class TimerGame {
     this.progressBarEl = this.container.querySelector("#timerProgressBarFill");
     this.confettiCanvas = this.container.querySelector("#timerConfettiCanvas");
 
+    // Arcade console elements
+    this.gaugeArcEl = this.container.querySelector("#timerGaugeArc");
+    this.hudSysLed = this.container.querySelector("#timerHudSysLed");
+    this.hudStatusLed = this.container.querySelector("#timerHudStatusLed");
+    this.hudModeText = this.container.querySelector("#timerHudModeText");
+    this.meterLeftTicks = this.container.querySelectorAll("#timerMeterLeft .m-tick");
+    this.meterRightTicks = this.container.querySelectorAll("#timerMeterRight .m-tick");
+    this.actionIconEl = this.container.querySelector("#timerActionIcon");
+
     if (this.confettiCanvas) {
       this.confettiInstance = confetti.create(this.confettiCanvas, {
         resize: true,
@@ -141,6 +150,15 @@ export class TimerGame {
     if (this.actionBtnText) {
       this.actionBtnText.textContent = "🛑 إيقاف العداد!";
     }
+    if (this.actionIconEl) {
+      this.actionIconEl.textContent = "🛑";
+    }
+    if (this.hudStatusLed) {
+      this.hudStatusLed.className = "hud-led led-cyan blinking";
+    }
+    if (this.hudModeText) {
+      this.hudModeText.textContent = "جاري التوقيت ⚡";
+    }
     if (this.statusBadgeEl) {
       this.statusBadgeEl.textContent = `⚡ ركّز جيداً... أوقف عند ${this.targetSeconds.toFixed(2)} ثوانٍ!`;
       this.statusBadgeEl.className = "timer-status-badge running";
@@ -174,6 +192,9 @@ export class TimerGame {
     // Update digits
     this.updateDigits(currentSeconds);
 
+    // Update circular gauge and meters
+    this.updateGaugeAndMeters(currentSeconds);
+
     // Update circular/linear progress bar
     if (this.progressBarEl) {
       const pct = Math.min(100, (currentSeconds / this.targetSeconds) * 100);
@@ -187,6 +208,33 @@ export class TimerGame {
     }
 
     this.animationFrameId = requestAnimationFrame(() => this.tick());
+  }
+
+  updateGaugeAndMeters(sec) {
+    if (this.gaugeArcEl) {
+      const progressRatio = Math.min(1, sec / this.targetSeconds);
+      // 942.48 is circumference of r=150 circle (2 * PI * 150)
+      const offset = 942.48 * (1 - progressRatio);
+      this.gaugeArcEl.style.strokeDashoffset = `${offset}`;
+    }
+
+    const activeCount = Math.min(10, Math.floor(sec));
+    this.updateMeterTicks(this.meterLeftTicks, activeCount);
+    this.updateMeterTicks(this.meterRightTicks, activeCount);
+  }
+
+  updateMeterTicks(ticks, activeCount) {
+    if (!ticks) return;
+    ticks.forEach((tick) => {
+      const val = parseInt(tick.dataset.val, 10);
+      if (val <= activeCount) {
+        tick.classList.add("active");
+        if (val >= 9) tick.classList.add("danger");
+        else if (val >= 7) tick.classList.add("warning");
+      } else {
+        tick.classList.remove("active", "warning", "danger", "winner");
+      }
+    });
   }
 
   updateDigits(sec) {
@@ -226,7 +274,10 @@ export class TimerGame {
       this.actionBtn.className = "btn-arcade-action stopped";
     }
     if (this.actionBtnText) {
-      this.actionBtnText.textContent = "🔄 محاولة جديدة";
+      this.actionBtnText.textContent = "محاولة جديدة";
+    }
+    if (this.actionIconEl) {
+      this.actionIconEl.textContent = "🔄";
     }
 
     // Evaluate accuracy vs targetSeconds
@@ -267,6 +318,11 @@ export class TimerGame {
       soundManager.playWinFanfare();
       this.fireConfetti();
 
+      if (this.hudStatusLed) this.hudStatusLed.className = "hud-led led-gold blinking";
+      if (this.hudModeText) this.hudModeText.textContent = "فوز متطابق! 🏆";
+      this.meterLeftTicks?.forEach(t => t.classList.add("winner"));
+      this.meterRightTicks?.forEach(t => t.classList.add("winner"));
+
       if (this.statusBadgeEl) {
         this.statusBadgeEl.textContent = `🏆 أسطووووري! ${this.stoppedSeconds.toFixed(2)} ثانية بالتمام والكمال! فزت بـ ${this.targetPrize}! 🎉`;
         this.statusBadgeEl.className = "timer-status-badge win";
@@ -280,6 +336,9 @@ export class TimerGame {
       }
     } else if (isSuperClose) {
       soundManager.playStopBuzzer(false);
+      if (this.hudStatusLed) this.hudStatusLed.className = "hud-led led-amber";
+      if (this.hudModeText) this.hudModeText.textContent = "قريب جداً! 🔥";
+
       if (this.statusBadgeEl) {
         this.statusBadgeEl.textContent = `🔥 قرييييب جداً! الفارق ${signedDiffStr} فقط! محاولة بطولية!`;
         this.statusBadgeEl.className = "timer-status-badge near";
@@ -289,12 +348,18 @@ export class TimerGame {
       }
     } else if (isClose) {
       soundManager.playStopBuzzer(false);
+      if (this.hudStatusLed) this.hudStatusLed.className = "hud-led led-amber";
+      if (this.hudModeText) this.hudModeText.textContent = "محاولة قريبة ⚡";
+
       if (this.statusBadgeEl) {
         this.statusBadgeEl.textContent = `⚡ محاولة جيدة جداً! الفارق ${signedDiffStr}. حاول مجدداً!`;
         this.statusBadgeEl.className = "timer-status-badge close";
       }
     } else {
       soundManager.playStopBuzzer(false);
+      if (this.hudStatusLed) this.hudStatusLed.className = "hud-led led-red";
+      if (this.hudModeText) this.hudModeText.textContent = "تم الإيقاف";
+
       if (this.statusBadgeEl) {
         this.statusBadgeEl.textContent = `😅 حظاً أوفر! الفارق ${signedDiffStr}. اضغط للمحاولة مرة أخرى!`;
         this.statusBadgeEl.className = "timer-status-badge miss";
@@ -316,8 +381,23 @@ export class TimerGame {
       this.actionBtn.className = "btn-arcade-action idle";
     }
     if (this.actionBtnText) {
-      this.actionBtnText.textContent = "🚀 ابدأ التحدي";
+      this.actionBtnText.textContent = "ابدأ التحدي (10 ثوانٍ)";
     }
+    if (this.actionIconEl) {
+      this.actionIconEl.textContent = "⚡";
+    }
+    if (this.hudStatusLed) {
+      this.hudStatusLed.className = "hud-led led-cyan";
+    }
+    if (this.hudModeText) {
+      this.hudModeText.textContent = "جاهز للانطلاق";
+    }
+    if (this.gaugeArcEl) {
+      this.gaugeArcEl.style.strokeDashoffset = "942.48";
+    }
+    this.meterLeftTicks?.forEach((t) => t.classList.remove("active", "warning", "danger", "winner"));
+    this.meterRightTicks?.forEach((t) => t.classList.remove("active", "warning", "danger", "winner"));
+
     if (this.statusBadgeEl) {
       this.statusBadgeEl.textContent = "جاهز للانطلاق ⚡ اضغط الزر أو مسافة (Spacebar)";
       this.statusBadgeEl.className = "timer-status-badge idle";
