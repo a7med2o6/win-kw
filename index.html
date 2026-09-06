@@ -294,7 +294,7 @@
             <div class="timer-banner-item">
               <span class="t-icon">🎯</span>
               <span>الهدف:</span>
-              <strong id="timerTargetSecondsDisplay" class="t-val highlight-red">10.00s</strong>
+              <strong id="timerTargetSecondsDisplay" class="t-val highlight-white">10.00s</strong>
             </div>
             <div class="timer-banner-item">
               <span class="t-icon">🎁</span>
@@ -314,11 +314,15 @@
                 <!-- Subtle LED Matrix / CRT Grid -->
                 <div class="glass-scanlines" aria-hidden="true"></div>
 
-                <!-- Ghost 88:88.88 Unlit Segments in Background -->
-                <div class="timer-digits-ghost" aria-hidden="true">88:88.88</div>
+                <!-- Ghost 88:88.88 Unlit Segments in Background (Fixed character slots) -->
+                <div class="timer-digits-ghost" aria-hidden="true">
+                  <span class="t-digit">8</span><span class="t-digit">8</span><span class="t-sep">:</span><span class="t-digit">8</span><span class="t-digit">8</span><span class="t-sep">.</span><span class="t-digit">8</span><span class="t-digit">8</span>
+                </div>
 
-                <!-- Bright Vivid Red Active Digits -->
-                <div id="timerDigitsDisplay" class="timer-digits">00:00.00</div>
+                <!-- Pure Brilliant White Active LED Digits (Fixed character slots - ZERO jitter) -->
+                <div id="timerDigitsDisplay" class="timer-digits">
+                  <span class="t-digit" id="td-m1">0</span><span class="t-digit" id="td-m2">0</span><span class="t-sep">:</span><span class="t-digit" id="td-s1">0</span><span class="t-digit" id="td-s2">0</span><span class="t-sep">.</span><span class="t-digit" id="td-ms1">0</span><span class="t-digit" id="td-ms2">0</span>
+                </div>
               </div>
             </div>
 

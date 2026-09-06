@@ -75,6 +75,16 @@ export class TimerGame {
     this.actionIconEl = this.container.querySelector("#timerActionIcon");
     this.confettiCanvas = this.container.querySelector("#timerConfettiCanvas");
 
+    // Fixed-width character slot elements for zero-jitter rendering
+    this.digitEls = {
+      m1: this.container.querySelector("#td-m1"),
+      m2: this.container.querySelector("#td-m2"),
+      s1: this.container.querySelector("#td-s1"),
+      s2: this.container.querySelector("#td-s2"),
+      ms1: this.container.querySelector("#td-ms1"),
+      ms2: this.container.querySelector("#td-ms2"),
+    };
+
     if (this.confettiCanvas) {
       this.confettiInstance = confetti.create(this.confettiCanvas, {
         resize: true,
@@ -187,14 +197,6 @@ export class TimerGame {
   }
 
   updateDigits(sec) {
-    if (!this.timeDigitsEl) return;
-
-    // If blind mode enabled and sec is between 5s and running, hide digits
-    if (this.blindMode && this.state === "running" && sec >= 5.0 && sec < 15.0) {
-      this.timeDigitsEl.textContent = "?? : ?? . ??";
-      return;
-    }
-
     const minutes = Math.floor(sec / 60);
     const seconds = Math.floor(sec % 60);
     const hundredths = Math.floor((sec % 1) * 100);
@@ -203,7 +205,27 @@ export class TimerGame {
     const ssStr = String(seconds).padStart(2, "0");
     const hhStr = String(hundredths).padStart(2, "0");
 
-    this.timeDigitsEl.textContent = `${mmStr}:${ssStr}.${hhStr}`;
+    const isBlindActive = this.blindMode && this.state === "running" && sec >= 5.0 && sec < 15.0;
+
+    if (this.digitEls && this.digitEls.m1) {
+      if (isBlindActive) {
+        this.digitEls.m1.textContent = "?";
+        this.digitEls.m2.textContent = "?";
+        this.digitEls.s1.textContent = "?";
+        this.digitEls.s2.textContent = "?";
+        this.digitEls.ms1.textContent = "?";
+        this.digitEls.ms2.textContent = "?";
+      } else {
+        this.digitEls.m1.textContent = mmStr[0];
+        this.digitEls.m2.textContent = mmStr[1];
+        this.digitEls.s1.textContent = ssStr[0];
+        this.digitEls.s2.textContent = ssStr[1];
+        this.digitEls.ms1.textContent = hhStr[0];
+        this.digitEls.ms2.textContent = hhStr[1];
+      }
+    } else if (this.timeDigitsEl) {
+      this.timeDigitsEl.textContent = isBlindActive ? "?? : ?? . ??" : `${mmStr}:${ssStr}.${hhStr}`;
+    }
   }
 
   stop() {
