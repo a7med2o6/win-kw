@@ -99,6 +99,9 @@
           <button class="tab-btn" data-tab="prizes">
             <span>🎁 الجوائز والأوزان (<strong id="prizesCountBadge">0</strong>)</span>
           </button>
+          <button class="tab-btn" data-tab="timer">
+            <span>⏱️ تحدي الـ 10 ثواني</span>
+          </button>
           <button class="tab-btn" data-tab="settings">
             <span>⚙️ الإعدادات والحماية</span>
           </button>
@@ -208,6 +211,54 @@
               </div>
             </div>
 
+          </div>
+        </div>
+
+        <!-- Tab Content: 10 Seconds Stop Challenge Settings -->
+        <div id="tab-timer" class="tab-content">
+          <div class="panel-block">
+            <div class="setting-item">
+              <label for="timerPrizeInput">🎁 الجائزة الكبرى لتحدي الـ 10 ثواني:</label>
+              <div class="input-with-btn">
+                <input type="text" id="timerPrizeInput" class="text-input"
+                  placeholder="مثال: عازل حراري كامل للسيارة 🚗" value="عازل حراري كامل 🚗" />
+                <button id="updateTimerPrizeBtn" class="btn btn-success">حفظ الجائزة 🎁</button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <label for="timerTargetInput">🎯 زمن الهدف بالثواني (Target Seconds):</label>
+              <div class="input-with-btn">
+                <input type="number" id="timerTargetInput" class="text-input" step="0.01" min="1" max="60"
+                  value="10.00" />
+                <button id="updateTimerTargetBtn" class="btn btn-success">حفظ الهدف ⏱️</button>
+              </div>
+              <p class="weights-hint">الزمن القياسي للتحدي هو 10.00 ثوانٍ (يمكنك تغييره مثلاً إلى 5.00s أو 7.00s).</p>
+            </div>
+
+            <div class="setting-item">
+              <label for="timerToleranceSelect">⚖️ نسبة الدقة وهامش السماح للفوز بالجائزة:</label>
+              <select id="timerToleranceSelect" class="input-select">
+                <option value="0.00">🎯 مطابقة دقيقة 100% (10.00s تماماً بدون أي فارق)</option>
+                <option value="0.02">⚡ تسامح فائق الصعوبة (±0.02 ثانية - بين 9.98 و 10.02)</option>
+                <option value="0.05">🔥 تسامح متوازن للفعاليات (±0.05 ثانية - بين 9.95 و 10.05)</option>
+                <option value="0.10">🏷️ تسامح سهل للمشاركين (±0.10 ثانية - بين 9.90 و 10.10)</option>
+              </select>
+              <p class="weights-hint">يحدد مدى صعوبة الحصول على الجائزة الكبرى عند إيقاف العداد.</p>
+            </div>
+
+            <div class="setting-item checkbox-setting">
+              <label for="timerBlindModeCheck">
+                <input type="checkbox" id="timerBlindModeCheck" />
+                <span>🎭 تفعيل وضع العميان التشويقي (Blind Mode: إخفاء أرقام العداد بعد 5 ثوانٍ لزيادة الحماس والإثارة)</span>
+              </label>
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+              <button id="saveTimerSettingsBtn" class="btn btn-success btn-full" style="padding: 0.75rem; font-size: 1.05rem;">
+                💾 حفظ كافة إعدادات تحدي الـ 10 ثواني 📌
+              </button>
+            </div>
           </div>
         </div>
 

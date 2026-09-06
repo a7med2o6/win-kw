@@ -212,6 +212,55 @@ class SoundManager {
       console.warn('Applause sound error:', e);
     }
   }
+
+  // Timer game second tick
+  playTimerTick(isHigh = false) {
+    if (this.muted) return;
+    this.init();
+    if (!this.audioCtx) return;
+
+    try {
+      const osc = this.audioCtx.createOscillator();
+      const gain = this.audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isHigh ? 900 : 600, this.audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.18, this.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.04);
+
+      osc.connect(gain);
+      gain.connect(this.audioCtx.destination);
+
+      osc.start();
+      osc.stop(this.audioCtx.currentTime + 0.045);
+    } catch (e) {}
+  }
+
+  // Timer stop buzzer
+  playStopBuzzer(isWin = false) {
+    if (this.muted) return;
+    this.init();
+    if (!this.audioCtx) return;
+
+    try {
+      const osc = this.audioCtx.createOscillator();
+      const gain = this.audioCtx.createGain();
+
+      osc.type = isWin ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(isWin ? 880 : 350, this.audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(isWin ? 1320 : 220, this.audioCtx.currentTime + 0.15);
+
+      gain.gain.setValueAtTime(0.3, this.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.16);
+
+      osc.connect(gain);
+      gain.connect(this.audioCtx.destination);
+
+      osc.start();
+      osc.stop(this.audioCtx.currentTime + 0.17);
+    } catch (e) {}
+  }
 }
 
 export const soundManager = new SoundManager();

@@ -1,6 +1,7 @@
 import confetti from "canvas-confetti";
 import { soundManager } from "./audio.js";
 import { WheelRenderer } from "./wheel.js";
+import { TimerGame } from "./timer-game.js";
 
 // Predefined Haverkamp Presets
 const PRESETS = {
@@ -34,6 +35,9 @@ const PRESETS = {
 
 class WinnerApp {
   constructor() {
+    // Current Active View: "lobby" | "wheel" | "timer"
+    this.currentView = "lobby";
+
     // Customer Draw State
     this.customers = [];
     this.contestTitleCustomers = "سحب عشوائي للعملاء";
@@ -73,8 +77,10 @@ class WinnerApp {
     this.initDOM();
     this.loadState();
     this.initWheel();
+    this.initTimerGame();
     this.bindEvents();
     this.updateUI();
+    this.initInitialView();
     this.listenForRemoteUpdates();
   }
 
@@ -89,6 +95,21 @@ class WinnerApp {
   }
 
   initDOM() {
+    // Views Elements
+    this.lobbyView = document.getElementById("lobbyView");
+    this.wheelView = document.getElementById("wheelView");
+    this.timerView = document.getElementById("timerView");
+
+    // Header Game Navigation Pills
+    this.navLobbyBtn = document.getElementById("navLobbyBtn");
+    this.navWheelBtn = document.getElementById("navWheelBtn");
+    this.navTimerBtn = document.getElementById("navTimerBtn");
+
+    // Lobby Interactive Cards
+    this.lobbyCardWheel = document.getElementById("lobbyCardWheel");
+    this.lobbyCardTimer = document.getElementById("lobbyCardTimer");
+
+    // Wheel Elements
     this.canvas = document.getElementById("wheelCanvas");
     this.spinBtn = document.getElementById("spinBtn");
     this.namesCountBadge = document.getElementById("namesCountBadge");
@@ -96,6 +117,7 @@ class WinnerApp {
     this.miniWinnersBar = document.getElementById("miniWinnersBar");
     this.miniWinnersPills = document.getElementById("miniWinnersPills");
 
+    // Header Controls
     this.soundToggleBtn = document.getElementById("soundToggleBtn");
     this.soundIcon = document.getElementById("soundIcon");
     this.fullscreenBtn = document.getElementById("fullscreenBtn");
@@ -108,6 +130,7 @@ class WinnerApp {
     this.activePrizeName = document.getElementById("activePrizeName");
     this.activePrizeContainer = document.getElementById("activePrizeContainer");
     this.headerMainTitle = document.getElementById("headerMainTitle");
+    this.headerSubTitle = document.getElementById("headerSubTitle");
 
     this.statsCountIcon = document.getElementById("statsCountIcon");
     this.statsCountLabel = document.getElementById("statsCountLabel");
@@ -135,16 +158,86 @@ class WinnerApp {
     });
   }
 
+  initTimerGame() {
+    if (this.timerView) {
+      this.timerGame = new TimerGame(this.timerView, {
+        onWin: (seconds, prize) => {
+          console.log(`Timer win: ${seconds}s for ${prize}`);
+        },
+      });
+    }
+  }
+
+  initInitialView() {
+    const hash = window.location.hash.replace("#", "").toLowerCase();
+    if (hash === "wheel") {
+      this.showView("wheel");
+    } else if (hash === "timer") {
+      this.showView("timer");
+    } else {
+      this.showView("lobby");
+    }
+  }
+
+  showView(viewName) {
+    this.currentView = viewName;
+
+    // Update view panels visibility
+    if (this.lobbyView) this.lobbyView.classList.toggle("active", viewName === "lobby");
+    if (this.wheelView) this.wheelView.classList.toggle("active", viewName === "wheel");
+    if (this.timerView) this.timerView.classList.toggle("active", viewName === "timer");
+
+    // Update navigation pills active state
+    if (this.navLobbyBtn) this.navLobbyBtn.classList.toggle("active", viewName === "lobby");
+    if (this.navWheelBtn) this.navWheelBtn.classList.toggle("active", viewName === "wheel");
+    if (this.navTimerBtn) this.navTimerBtn.classList.toggle("active", viewName === "timer");
+
+    // Update dynamic header text
+    if (this.headerMainTitle && this.headerSubTitle) {
+      if (viewName === "lobby") {
+        this.headerMainTitle.textContent = "منصة ألعاب وفعاليات هافركامب";
+        this.headerSubTitle.textContent = "المسابقات التفاعلية المعتمدة لعروض وفعاليات هافركامب الكويت 🇰🇼";
+      } else if (viewName === "wheel") {
+        this.headerMainTitle.textContent = "عجلة الحظ وسحب الفائزين — هافركامب";
+        this.headerSubTitle.textContent = "السحب العشوائي المعتمد لعروض ومسابقات هافركامب الكويت 🇰🇼";
+      } else if (viewName === "timer") {
+        this.headerMainTitle.textContent = "تحدي الـ 10 ثواني — هافركامب الكويت";
+        this.headerSubTitle.textContent = "أوقف العداد عند 10:00 ثوانٍ بالتمام والكمال واربح الجائزة الكبرى ⏱️";
+      }
+    }
+
+    // Refresh wheel if switching to wheel view
+    if (viewName === "wheel" && this.wheel) {
+      requestAnimationFrame(() => {
+        this.wheel.resize();
+        this.wheel.draw();
+      });
+    }
+
+    // Update location hash without jumping
+    try {
+      history.replaceState(null, "", `#${viewName}`);
+    } catch (e) {}
+  }
+
   listenForRemoteUpdates() {
     this.channel.onmessage = (e) => {
       if (e.data && e.data.type === "STATE_UPDATED") {
         this.loadState();
         this.updateUI();
+        if (this.timerGame) {
+          this.timerGame.loadSettings();
+          this.timerGame.updateTargetDisplay();
+        }
       }
     };
     window.addEventListener("storage", () => {
       this.loadState();
       this.updateUI();
+      if (this.timerGame) {
+        this.timerGame.loadSettings();
+        this.timerGame.updateTargetDisplay();
+      }
     });
   }
 
@@ -288,6 +381,46 @@ class WinnerApp {
   }
 
   bindEvents() {
+    // Navigation Pills Click Handlers
+    if (this.navLobbyBtn) {
+      this.navLobbyBtn.addEventListener("click", () => this.showView("lobby"));
+    }
+    if (this.navWheelBtn) {
+      this.navWheelBtn.addEventListener("click", () => this.showView("wheel"));
+    }
+    if (this.navTimerBtn) {
+      this.navTimerBtn.addEventListener("click", () => this.showView("timer"));
+    }
+
+    // Lobby Cards Click Handlers
+    if (this.lobbyCardWheel) {
+      this.lobbyCardWheel.addEventListener("click", () => this.showView("wheel"));
+    }
+    if (this.lobbyCardTimer) {
+      this.lobbyCardTimer.addEventListener("click", () => this.showView("timer"));
+    }
+
+    // Direct Return to Lobby Buttons inside Games
+    const wheelBackBtn = document.getElementById("wheelBackToLobbyBtn");
+    if (wheelBackBtn) {
+      wheelBackBtn.addEventListener("click", () => this.showView("lobby"));
+    }
+
+    const timerBackBtn = document.getElementById("timerBackToLobbyBtn");
+    if (timerBackBtn) {
+      timerBackBtn.addEventListener("click", () => this.showView("lobby"));
+    }
+
+    // Hash Change Handler
+    window.addEventListener("hashchange", () => {
+      const hash = window.location.hash.replace("#", "").toLowerCase();
+      if (hash === "wheel" || hash === "timer" || hash === "lobby") {
+        if (this.currentView !== hash) {
+          this.showView(hash);
+        }
+      }
+    });
+
     // Mode Badge Click (quick switch on presentation screen)
     if (this.presentationModeBadge) {
       this.presentationModeBadge.addEventListener("click", () => {

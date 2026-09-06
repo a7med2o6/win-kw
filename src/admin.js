@@ -51,6 +51,12 @@ class AdminApp {
     this.prizeWeights = [];
     this.contestTitlePrizes = "عجلة الجوائز الفورية";
 
+    // 10 Seconds Stop Challenge State
+    this.timerPrize = "عازل حراري كامل 🚗";
+    this.timerTarget = 10.00;
+    this.timerTolerance = 0.05;
+    this.timerBlindMode = false;
+
     // System Settings & Modes
     this.isPrizeMode = false;
     this.duration = 5; // seconds
@@ -121,6 +127,15 @@ class AdminApp {
     this.savePrizesBtn = document.getElementById("savePrizesBtn");
     this.importPrizesFile = document.getElementById("importPrizesFile");
     this.exportPrizesBtn = document.getElementById("exportPrizesBtn");
+
+    // Tab Timer: 10 Seconds Stop Challenge Elements
+    this.timerPrizeInput = document.getElementById("timerPrizeInput");
+    this.updateTimerPrizeBtn = document.getElementById("updateTimerPrizeBtn");
+    this.timerTargetInput = document.getElementById("timerTargetInput");
+    this.updateTimerTargetBtn = document.getElementById("updateTimerTargetBtn");
+    this.timerToleranceSelect = document.getElementById("timerToleranceSelect");
+    this.timerBlindModeCheck = document.getElementById("timerBlindModeCheck");
+    this.saveTimerSettingsBtn = document.getElementById("saveTimerSettingsBtn");
 
     // Tab 3: Settings Elements
     this.spinDurationInput = document.getElementById("spinDuration");
@@ -281,6 +296,20 @@ class AdminApp {
         if (this.victorySoundSelect) this.victorySoundSelect.value = savedVictorySound;
         soundManager.setSoundStyle(savedVictorySound);
       }
+
+      // 4. 10 Seconds Stop Challenge Settings
+      const savedTimerPrize = localStorage.getItem("draw_timer_prize");
+      if (savedTimerPrize) this.timerPrize = savedTimerPrize;
+
+      const savedTimerTarget = localStorage.getItem("draw_timer_target");
+      if (savedTimerTarget) this.timerTarget = parseFloat(savedTimerTarget) || 10.00;
+
+      const savedTimerTol = localStorage.getItem("draw_timer_tolerance");
+      if (savedTimerTol !== null) this.timerTolerance = parseFloat(savedTimerTol);
+
+      const savedTimerBlind = localStorage.getItem("draw_timer_blind_mode");
+      if (savedTimerBlind !== null) this.timerBlindMode = savedTimerBlind === "true";
+
     } catch (e) {
       console.warn("Failed loading localStorage state:", e);
       this.customers = [...PRESETS.employees];
@@ -299,6 +328,13 @@ class AdminApp {
     if (this.contestTitlePrizesInput) {
       this.contestTitlePrizesInput.value = this.contestTitlePrizes;
     }
+
+    // Populate Timer Inputs
+    if (this.timerPrizeInput) this.timerPrizeInput.value = this.timerPrize;
+    if (this.timerTargetInput) this.timerTargetInput.value = this.timerTarget.toFixed(2);
+    if (this.timerToleranceSelect) this.timerToleranceSelect.value = this.timerTolerance.toFixed(2);
+    if (this.timerBlindModeCheck) this.timerBlindModeCheck.checked = this.timerBlindMode;
+
     this.updateDurationButtons();
     this.updateRotationsButtons();
   }
@@ -312,6 +348,12 @@ class AdminApp {
       localStorage.setItem("draw_prizes", JSON.stringify(this.prizes));
       localStorage.setItem("draw_prize_weights", JSON.stringify(this.prizeWeights));
       localStorage.setItem("draw_contest_title_prizes", this.contestTitlePrizes);
+
+      // Save 10 Seconds Stop Challenge Settings
+      localStorage.setItem("draw_timer_prize", this.timerPrize);
+      localStorage.setItem("draw_timer_target", this.timerTarget.toString());
+      localStorage.setItem("draw_timer_tolerance", this.timerTolerance.toString());
+      localStorage.setItem("draw_timer_blind_mode", this.timerBlindMode ? "true" : "false");
 
       localStorage.setItem("draw_is_prize_mode", this.isPrizeMode ? "true" : "false");
       localStorage.setItem("draw_duration", this.duration);
@@ -623,6 +665,54 @@ class AdminApp {
         };
         reader.readAsText(file);
         e.target.value = "";
+      });
+    }
+
+    // --- Tab Timer: 10 Seconds Stop Challenge Events ---
+    if (this.updateTimerPrizeBtn) {
+      this.updateTimerPrizeBtn.addEventListener("click", () => {
+        const p = this.timerPrizeInput ? this.timerPrizeInput.value.trim() : "";
+        if (p) {
+          this.timerPrize = p;
+          this.saveState();
+          alert("تم حفظ جائزة تحدي الـ 10 ثواني بنجاح 🎁");
+        }
+      });
+    }
+
+    if (this.updateTimerTargetBtn) {
+      this.updateTimerTargetBtn.addEventListener("click", () => {
+        const t = parseFloat(this.timerTargetInput ? this.timerTargetInput.value : 10);
+        if (t > 0) {
+          this.timerTarget = t;
+          this.saveState();
+          alert(`تم حفظ زمن الهدف: ${t.toFixed(2)}s بنجاح 🎯`);
+        }
+      });
+    }
+
+    if (this.timerToleranceSelect) {
+      this.timerToleranceSelect.addEventListener("change", (e) => {
+        this.timerTolerance = parseFloat(e.target.value);
+        this.saveState();
+      });
+    }
+
+    if (this.timerBlindModeCheck) {
+      this.timerBlindModeCheck.addEventListener("change", (e) => {
+        this.timerBlindMode = e.target.checked;
+        this.saveState();
+      });
+    }
+
+    if (this.saveTimerSettingsBtn) {
+      this.saveTimerSettingsBtn.addEventListener("click", () => {
+        if (this.timerPrizeInput) this.timerPrize = this.timerPrizeInput.value.trim() || this.timerPrize;
+        if (this.timerTargetInput) this.timerTarget = parseFloat(this.timerTargetInput.value) || 10.00;
+        if (this.timerToleranceSelect) this.timerTolerance = parseFloat(this.timerToleranceSelect.value);
+        if (this.timerBlindModeCheck) this.timerBlindMode = this.timerBlindModeCheck.checked;
+        this.saveState();
+        alert("✅ تم حفظ كافة إعدادات تحدي الـ 10 ثواني بنجاح ⏱️");
       });
     }
 
