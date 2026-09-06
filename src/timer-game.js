@@ -7,8 +7,8 @@ export class TimerGame {
     this.onWinCallback = options.onWin || null;
 
     // State settings
-    this.targetSeconds = 10.00;
-    this.tolerance = 0.00; // Exact match by default (diff <= tolerance)
+    this.targetSeconds = 10.000;
+    this.tolerance = 0.000; // Exact match by default (diff <= tolerance)
     this.blindMode = false; // Optional excitement mode: hide digits after 5s
     this.targetPrize = "عازل حراري كامل 🚗";
 
@@ -36,7 +36,7 @@ export class TimerGame {
   loadSettings() {
     try {
       const savedTarget = localStorage.getItem("draw_timer_target");
-      if (savedTarget) this.targetSeconds = parseFloat(savedTarget) || 10.00;
+      if (savedTarget) this.targetSeconds = parseFloat(savedTarget) || 10.000;
 
       const savedTolerance = localStorage.getItem("draw_timer_tolerance");
       if (savedTolerance !== null) this.tolerance = parseFloat(savedTolerance);
@@ -64,6 +64,7 @@ export class TimerGame {
     if (!this.container) return;
 
     this.timeDigitsEl = this.container.querySelector("#timerDigitsDisplay");
+    this.digitsValueEl = this.container.querySelector("#timerDigitsValue");
     this.actionBtn = this.container.querySelector("#timerActionBtn");
     this.actionBtnText = this.container.querySelector("#timerActionBtnText");
     this.statusBadgeEl = this.container.querySelector("#timerStatusBadge");
@@ -74,16 +75,6 @@ export class TimerGame {
     this.bestAttemptEl = this.container.querySelector("#timerBestAttemptDisplay");
     this.actionIconEl = this.container.querySelector("#timerActionIcon");
     this.confettiCanvas = this.container.querySelector("#timerConfettiCanvas");
-
-    // Fixed-width character slot elements for zero-jitter rendering
-    this.digitEls = {
-      m1: this.container.querySelector("#td-m1"),
-      m2: this.container.querySelector("#td-m2"),
-      s1: this.container.querySelector("#td-s1"),
-      s2: this.container.querySelector("#td-s2"),
-      ms1: this.container.querySelector("#td-ms1"),
-      ms2: this.container.querySelector("#td-ms2"),
-    };
 
     if (this.confettiCanvas) {
       this.confettiInstance = confetti.create(this.confettiCanvas, {
@@ -123,7 +114,7 @@ export class TimerGame {
       this.prizeDisplayEl.textContent = this.targetPrize || "عازل حراري كامل 🚗";
     }
     if (this.targetSecondsDisplayEl) {
-      this.targetSecondsDisplayEl.textContent = `${this.targetSeconds.toFixed(2)}s`;
+      this.targetSecondsDisplayEl.textContent = this.targetSeconds.toFixed(3);
     }
   }
 
@@ -146,17 +137,17 @@ export class TimerGame {
     this.lastTickSecond = 0;
 
     if (this.actionBtn) {
-      this.actionBtn.className = "btn-arcade-action running";
+      this.actionBtn.className = "btn-cyan-timer running";
     }
     if (this.actionBtnText) {
-      this.actionBtnText.textContent = "🛑 إيقاف العداد!";
+      this.actionBtnText.textContent = "إيقاف المؤقت";
     }
     if (this.actionIconEl) {
-      this.actionIconEl.textContent = "🛑";
+      this.actionIconEl.textContent = "■";
     }
     if (this.statusBadgeEl) {
-      this.statusBadgeEl.textContent = `⚡ ركّز جيداً... أوقف عند ${this.targetSeconds.toFixed(2)} ثوانٍ!`;
-      this.statusBadgeEl.className = "timer-status-badge running";
+      this.statusBadgeEl.textContent = `⚡ ركّز جيداً... أوقف عند ${this.targetSeconds.toFixed(3)} ثوانٍ!`;
+      this.statusBadgeEl.className = "clean-status-badge running";
     }
     if (this.diffBadgeEl) {
       this.diffBadgeEl.style.display = "none";
@@ -197,34 +188,13 @@ export class TimerGame {
   }
 
   updateDigits(sec) {
-    const minutes = Math.floor(sec / 60);
-    const seconds = Math.floor(sec % 60);
-    const hundredths = Math.floor((sec % 1) * 100);
-
-    const mmStr = String(minutes).padStart(2, "0");
-    const ssStr = String(seconds).padStart(2, "0");
-    const hhStr = String(hundredths).padStart(2, "0");
-
     const isBlindActive = this.blindMode && this.state === "running" && sec >= 5.0 && sec < 15.0;
+    const secStr = sec.toFixed(3);
 
-    if (this.digitEls && this.digitEls.m1) {
-      if (isBlindActive) {
-        this.digitEls.m1.textContent = "?";
-        this.digitEls.m2.textContent = "?";
-        this.digitEls.s1.textContent = "?";
-        this.digitEls.s2.textContent = "?";
-        this.digitEls.ms1.textContent = "?";
-        this.digitEls.ms2.textContent = "?";
-      } else {
-        this.digitEls.m1.textContent = mmStr[0];
-        this.digitEls.m2.textContent = mmStr[1];
-        this.digitEls.s1.textContent = ssStr[0];
-        this.digitEls.s2.textContent = ssStr[1];
-        this.digitEls.ms1.textContent = hhStr[0];
-        this.digitEls.ms2.textContent = hhStr[1];
-      }
+    if (this.digitsValueEl) {
+      this.digitsValueEl.textContent = isBlindActive ? "??.???" : secStr;
     } else if (this.timeDigitsEl) {
-      this.timeDigitsEl.textContent = isBlindActive ? "?? : ?? . ??" : `${mmStr}:${ssStr}.${hhStr}`;
+      this.timeDigitsEl.textContent = isBlindActive ? "??.???" : secStr;
     }
   }
 
@@ -238,11 +208,11 @@ export class TimerGame {
     }
 
     const finalSeconds = (performance.now() - this.startTime) / 1000;
-    this.stoppedSeconds = parseFloat(finalSeconds.toFixed(2));
+    this.stoppedSeconds = parseFloat(finalSeconds.toFixed(3));
     this.updateDigits(this.stoppedSeconds);
 
     if (this.actionBtn) {
-      this.actionBtn.className = "btn-arcade-action stopped";
+      this.actionBtn.className = "btn-cyan-timer stopped";
     }
     if (this.actionBtnText) {
       this.actionBtnText.textContent = "محاولة جديدة";
@@ -253,12 +223,12 @@ export class TimerGame {
 
     // Evaluate accuracy vs targetSeconds
     const diff = Math.abs(this.stoppedSeconds - this.targetSeconds);
-    const signedDiff = (this.stoppedSeconds - this.targetSeconds).toFixed(2);
-    const signedDiffStr = signedDiff > 0 ? `+${signedDiff}s` : `${signedDiff}s`;
+    const signedDiff = (this.stoppedSeconds - this.targetSeconds).toFixed(3);
+    const signedDiffStr = Number(signedDiff) === 0 ? "±0.000s" : signedDiff > 0 ? `+${signedDiff}s` : `${signedDiff}s`;
 
     const isExactWin = diff <= this.tolerance;
-    const isSuperClose = diff > this.tolerance && diff <= 0.05;
-    const isClose = diff > 0.05 && diff <= 0.20;
+    const isSuperClose = diff > this.tolerance && diff <= 0.050;
+    const isClose = diff > 0.050 && diff <= 0.200;
 
     // Record attempt
     const attemptRecord = {
@@ -280,7 +250,7 @@ export class TimerGame {
     if (this.diffBadgeEl) {
       this.diffBadgeEl.style.display = "inline-flex";
       this.diffBadgeEl.textContent = `الفارق: ${signedDiffStr}`;
-      this.diffBadgeEl.className = `timer-diff-badge ${isExactWin ? "win" : isSuperClose ? "near" : "miss"}`;
+      this.diffBadgeEl.className = `clean-diff-badge ${isExactWin ? "win" : isSuperClose ? "near" : "miss"}`;
     }
 
     // Outcome handling
@@ -290,8 +260,8 @@ export class TimerGame {
       this.fireConfetti();
 
       if (this.statusBadgeEl) {
-        this.statusBadgeEl.textContent = `🏆 أسطووووري! ${this.stoppedSeconds.toFixed(2)} ثانية بالتمام والكمال! فزت بـ ${this.targetPrize}! 🎉`;
-        this.statusBadgeEl.className = "timer-status-badge win";
+        this.statusBadgeEl.textContent = `🏆 أسطووووري! ${this.stoppedSeconds.toFixed(3)} ثانية بالتمام والكمال! فزت بـ ${this.targetPrize}! 🎉`;
+        this.statusBadgeEl.className = "clean-status-badge win";
       }
       if (this.timeDigitsEl) {
         this.timeDigitsEl.classList.add("winner-glow");
@@ -304,7 +274,7 @@ export class TimerGame {
       soundManager.playStopBuzzer(false);
       if (this.statusBadgeEl) {
         this.statusBadgeEl.textContent = `🔥 قرييييب جداً! الفارق ${signedDiffStr} فقط! محاولة بطولية!`;
-        this.statusBadgeEl.className = "timer-status-badge near";
+        this.statusBadgeEl.className = "clean-status-badge near";
       }
       if (this.timeDigitsEl) {
         this.timeDigitsEl.classList.add("near-glow");
@@ -312,14 +282,14 @@ export class TimerGame {
     } else if (isClose) {
       soundManager.playStopBuzzer(false);
       if (this.statusBadgeEl) {
-        this.statusBadgeEl.textContent = `⚡ محاولة جيدة جداً! الفارق ${signedDiffStr}. حاول مجدداً!`;
-        this.statusBadgeEl.className = "timer-status-badge close";
+        this.statusBadgeEl.textContent = `⚡ محاولة ممتازة! الفارق ${signedDiffStr}. حاول مجدداً!`;
+        this.statusBadgeEl.className = "clean-status-badge close";
       }
     } else {
       soundManager.playStopBuzzer(false);
       if (this.statusBadgeEl) {
         this.statusBadgeEl.textContent = `😅 حظاً أوفر! الفارق ${signedDiffStr}. اضغط للمحاولة مرة أخرى!`;
-        this.statusBadgeEl.className = "timer-status-badge miss";
+        this.statusBadgeEl.className = "clean-status-badge miss";
       }
     }
   }
@@ -335,17 +305,17 @@ export class TimerGame {
     this.updateDigits(0);
 
     if (this.actionBtn) {
-      this.actionBtn.className = "btn-arcade-action idle";
+      this.actionBtn.className = "btn-cyan-timer idle";
     }
     if (this.actionBtnText) {
-      this.actionBtnText.textContent = "ابدأ التحدي (10 ثوانٍ)";
+      this.actionBtnText.textContent = "بدء المؤقت";
     }
     if (this.actionIconEl) {
-      this.actionIconEl.textContent = "⚡";
+      this.actionIconEl.textContent = "▶";
     }
     if (this.statusBadgeEl) {
       this.statusBadgeEl.textContent = "جاهز للانطلاق ⚡ اضغط الزر أو مسافة (Spacebar)";
-      this.statusBadgeEl.className = "timer-status-badge idle";
+      this.statusBadgeEl.className = "clean-status-badge idle";
     }
     if (this.diffBadgeEl) {
       this.diffBadgeEl.style.display = "none";
@@ -356,8 +326,8 @@ export class TimerGame {
   }
 
   renderAttempts() {
-    if (this.bestAttemptEl && this.bestAttempt) {
-      this.bestAttemptEl.textContent = `${this.bestAttempt.seconds.toFixed(2)}s (الفارق: ${this.bestAttempt.signedDiffStr})`;
+    if (this.bestAttemptEl) {
+      this.bestAttemptEl.textContent = this.bestAttempt ? this.bestAttempt.signedDiffStr : "±0.000s";
     }
 
     if (!this.attemptsListEl) return;
@@ -369,12 +339,12 @@ export class TimerGame {
     this.attemptsListEl.innerHTML = this.attempts
       .slice(0, 8)
       .map((att, idx) => {
-        const badgeClass = att.isWin ? "win" : att.diff <= 0.05 ? "near" : "miss";
-        const icon = att.isWin ? "🏆" : att.diff <= 0.05 ? "🔥" : "⏱️";
+        const badgeClass = att.isWin ? "win" : att.diff <= 0.050 ? "near" : "miss";
+        const icon = att.isWin ? "🏆" : att.diff <= 0.050 ? "🔥" : "⏱️";
         return `
           <div class="attempt-pill ${badgeClass}">
             <span class="att-idx">#${this.attempts.length - idx}</span>
-            <span class="att-time">${icon} ${att.seconds.toFixed(2)}s</span>
+            <span class="att-time">${icon} ${att.seconds.toFixed(3)}s</span>
             <span class="att-diff">(${att.signedDiffStr})</span>
           </div>
         `;

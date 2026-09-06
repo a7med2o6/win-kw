@@ -1992,280 +1992,288 @@ dialog.password-modal::backdrop {
 /* ==========================================================================
    PURE COMPETITION DIGITAL STOPWATCH (CRISP WHITE LED SCOREBOARD)
    ========================================================================== */
-.timer-arena-card {
-  background: radial-gradient(circle at 50% 20%, #0f1624 0%, #070b14 60%, #020409 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 2rem;
-  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 3vw, 2.5rem);
+/* ==========================================================================
+   MINIMALIST HIGH-PRECISION STOPWATCH (EXACT MATCH TO USER SPEC)
+   ========================================================================== */
+.timer-clean-card {
+  background: #080d19;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 2.25rem;
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3.5vw, 2.75rem);
   width: 100%;
-  max-width: 720px;
-  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 1.5rem auto;
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
   position: relative;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(16px);
+  box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.8), 0 0 45px -10px rgba(56, 189, 248, 0.1);
   user-select: none;
 }
 
-/* Real Competition LED Digital Clock Box */
-.timer-scoreboard-display {
-  background: #000000;
-  border: 3px solid #1e293b;
-  border-radius: 1.75rem;
-  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem);
+/* Target Header */
+.clean-target-header {
+  font-family: var(--font-family);
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  font-weight: 500;
+  color: #94a3b8;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  letter-spacing: 0.01em;
+}
+
+.clean-target-header strong {
+  color: #f1f5f9;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', var(--font-family);
+}
+
+/* Digits Box */
+.clean-digits-box {
   width: 100%;
-  margin-bottom: 1.5rem;
-  position: relative;
-  overflow: hidden;
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.6);
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
 }
 
-.scoreboard-inner {
-  position: relative;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  direction: ltr;
-}
-
-/* Glass Glare Sheen across top half */
-.glass-glare-sheen {
-  position: absolute;
-  top: -30px;
-  left: -30px;
-  right: -30px;
-  height: 52%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 75%, transparent 100%);
-  pointer-events: none;
-  z-index: 4;
-}
-
-/* Subtle CRT scanlines */
-.glass-scanlines {
-  position: absolute;
-  inset: -30px;
-  background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0, 0, 0, 0.3) 3px, rgba(0, 0, 0, 0.3) 4px);
-  pointer-events: none;
-  opacity: 0.45;
-  z-index: 3;
-}
-
-/* Authentic Unlit Ghost Segments (Deep Faint White / Gray) */
-.timer-digits-ghost {
-  position: absolute;
-  font-family: "Share Tech Mono", monospace;
-  font-size: clamp(3.2rem, 9.5vw, 6.2rem);
-  font-weight: 900;
-  color: rgba(255, 255, 255, 0.06);
-  user-select: none;
-  direction: ltr;
-  pointer-events: none;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Pure Brilliant WHITE Active LED Digits */
-.timer-digits {
-  font-family: "Share Tech Mono", monospace;
-  font-size: clamp(3.2rem, 9.5vw, 6.2rem);
-  font-weight: 900;
+.timer-clean-digits {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(3.8rem, 11vw, 6.4rem);
+  font-weight: 800;
   color: #ffffff;
-  text-shadow: 0 0 10px #ffffff, 0 0 25px rgba(255, 255, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.4);
-  user-select: none;
-  direction: ltr;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.35), 0 0 45px rgba(56, 189, 248, 0.22);
+  line-height: 1;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  position: relative;
-  z-index: 2;
-  font-variant-numeric: tabular-nums;
-  transition: color 0.15s ease, text-shadow 0.15s ease;
+  direction: ltr;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero" 1, "tnum" 1;
+  letter-spacing: 0.02em;
+  user-select: none;
+  transition: text-shadow 0.2s ease, color 0.2s ease;
 }
 
-/* Strictly Fixed-Width Character Cells: Completely Eliminates Shaking / Jitter */
-.t-digit {
-  display: inline-block;
-  width: 0.62em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+.clean-digits-num {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero" 1, "tnum" 1;
 }
 
-.t-sep {
-  display: inline-block;
-  width: 0.3em;
-  text-align: center;
+.clean-digits-unit {
+  font-family: 'JetBrains Mono', 'Readex Pro', sans-serif;
+  font-size: 0.32em;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-left: 0.22em;
+  vertical-align: baseline;
+  opacity: 0.9;
 }
 
-/* Exact 10.00s Win Golden Glow */
-.timer-digits.winner-glow {
+/* Win & Near effects */
+.timer-clean-digits.winner-glow {
+  color: #38bdf8 !important;
+  text-shadow: 0 0 25px rgba(56, 189, 248, 0.95), 0 0 65px rgba(56, 189, 248, 0.8) !important;
+  animation: pulseCyanWin 0.6s infinite alternate;
+}
+
+.timer-clean-digits.near-glow {
   color: #fbbf24 !important;
-  text-shadow: 0 0 25px rgba(251, 191, 36, 1), 0 0 60px rgba(251, 191, 36, 0.85), 0 0 100px rgba(251, 191, 36, 0.6) !important;
-  animation: pulseGoldText 0.5s infinite alternate;
+  text-shadow: 0 0 25px rgba(251, 191, 36, 0.95), 0 0 55px rgba(251, 191, 36, 0.6) !important;
 }
 
-/* Near Match Glow */
-.timer-digits.near-glow {
-  color: #f59e0b !important;
-  text-shadow: 0 0 25px rgba(245, 158, 11, 0.95), 0 0 55px rgba(245, 158, 11, 0.5) !important;
-}
-
-@keyframes pulseGoldText {
+@keyframes pulseCyanWin {
   from { transform: scale(1); }
-  to { transform: scale(1.05); }
+  to { transform: scale(1.04); }
 }
 
-/* Status Badges */
-.timer-badges-row {
+/* Badges Bar */
+.clean-badges-row {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.6rem;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-  min-height: 38px;
+  margin-bottom: clamp(1rem, 2.5vw, 1.5rem);
+  min-height: 32px;
 }
 
-.timer-status-badge {
-  padding: 0.45rem 1.4rem;
+.clean-status-badge {
+  padding: 0.35rem 1.2rem;
   border-radius: 2rem;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 600;
   transition: all 0.2s ease;
 }
 
-.timer-status-badge.idle {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-muted);
+.clean-status-badge.idle {
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
 }
 
-.timer-status-badge.running {
-  background: rgba(255, 23, 68, 0.15);
-  color: #ff5252;
-  border: 1px solid rgba(255, 23, 68, 0.45);
+.clean-status-badge.running {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
   animation: pulseBadge 1s infinite;
 }
 
-.timer-status-badge.win {
-  background: rgba(16, 185, 129, 0.25);
+.clean-status-badge.win {
+  background: rgba(16, 185, 129, 0.2);
   color: #34d399;
   border: 1px solid rgba(16, 185, 129, 0.6);
-  box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
 }
 
-.timer-status-badge.near {
-  background: rgba(245, 158, 11, 0.22);
+.clean-status-badge.near {
+  background: rgba(245, 158, 11, 0.2);
   color: #fbbf24;
   border: 1px solid rgba(245, 158, 11, 0.55);
 }
 
-.timer-status-badge.close {
-  background: rgba(56, 189, 248, 0.16);
+.clean-status-badge.close {
+  background: rgba(56, 189, 248, 0.15);
   color: #7dd3fc;
   border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
-.timer-status-badge.miss {
-  background: rgba(239, 68, 68, 0.2);
+.clean-status-badge.miss {
+  background: rgba(239, 68, 68, 0.15);
   color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
-@keyframes pulseBadge {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-.timer-diff-badge {
-  padding: 0.45rem 1rem;
+.clean-diff-badge {
+  padding: 0.35rem 0.95rem;
   border-radius: 1.5rem;
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
   direction: ltr;
 }
 
-.timer-diff-badge.win {
+.clean-diff-badge.win {
   background: #065f46;
   color: #6ee7b7;
   border: 1px solid #10b981;
 }
 
-.timer-diff-badge.near {
+.clean-diff-badge.near {
   background: #78350f;
   color: #fde68a;
   border: 1px solid #f59e0b;
 }
 
-.timer-diff-badge.miss {
+.clean-diff-badge.miss {
   background: #7f1d1d;
   color: #fca5a5;
   border: 1px solid #ef4444;
 }
 
 /* ==========================================================================
-   GIANT 3D TACTILE ARCADE PUSH BUTTON
+   VIBRANT CYAN PILL BUTTON (EXACT MATCH TO media_1788711646521.png)
    ========================================================================== */
-.timer-action-wrapper {
-  margin-bottom: 0.85rem;
-}
-
-.btn-arcade-action {
-  min-width: 280px;
-  padding: 1.2rem 3rem;
-  border-radius: 2.5rem;
+.btn-cyan-timer {
+  background: #38bdf8;
+  color: #030712;
   font-family: var(--font-family);
-  font-size: 1.35rem;
+  font-size: clamp(1.15rem, 2.5vw, 1.35rem);
   font-weight: 800;
   border: none;
-  cursor: pointer;
-  outline: none;
-  transition: all 0.12s ease;
-  user-select: none;
-  position: relative;
-  display: inline-flex;
+  border-radius: 1.25rem;
+  padding: 1.05rem 3rem;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 14px;
+  direction: ltr;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 10px 25px -4px rgba(56, 189, 248, 0.45), 0 0 20px rgba(56, 189, 248, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, background 0.2s ease;
+  margin-bottom: clamp(1.5rem, 3.5vw, 2.25rem);
+  user-select: none;
 }
 
-.btn-arcade-action .arcade-btn-icon {
-  font-size: 1.45rem;
+.btn-cyan-timer .btn-cyan-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  color: #030712;
 }
 
-.btn-arcade-action.idle {
-  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+.btn-cyan-timer:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -4px rgba(56, 189, 248, 0.6), 0 0 25px rgba(56, 189, 248, 0.35);
+  filter: brightness(1.04);
+}
+
+.btn-cyan-timer:active {
+  transform: translateY(1px);
+  filter: brightness(0.96);
+  box-shadow: 0 6px 15px -2px rgba(56, 189, 248, 0.4);
+}
+
+.btn-cyan-timer.running {
+  background: #38bdf8;
+  color: #030712;
+  animation: pulseRunningCyan 1s infinite alternate;
+}
+
+@keyframes pulseRunningCyan {
+  from {
+    box-shadow: 0 8px 20px -2px rgba(56, 189, 248, 0.4);
+  }
+  to {
+    box-shadow: 0 14px 32px 2px rgba(56, 189, 248, 0.75);
+  }
+}
+
+.btn-cyan-timer.stopped {
+  background: #38bdf8;
+  color: #030712;
+}
+
+/* ==========================================================================
+   BOTTOM CAPSULE BAR: LOCAL BEST ATTEMPT (EXACT MATCH TO SCREENSHOT)
+   ========================================================================== */
+.clean-best-capsule {
+  background: rgba(13, 21, 39, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 14px;
+  padding: 0.9rem 1.6rem;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  direction: ltr;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.best-diff-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
   color: #ffffff;
-  box-shadow: 0 8px 0 #047857, 0 16px 30px rgba(16, 185, 129, 0.45);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
-.btn-arcade-action.running {
-  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-  color: #ffffff;
-  box-shadow: 0 8px 0 #991b1b, 0 16px 35px rgba(239, 68, 68, 0.65);
-  animation: pulseRunningBtn 0.9s infinite alternate;
+.best-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #cbd5e1;
 }
 
-.btn-arcade-action.stopped {
-  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
-  color: #ffffff;
-  box-shadow: 0 8px 0 #1d4ed8, 0 16px 30px rgba(56, 189, 248, 0.45);
-}
-
-.btn-arcade-action:active {
-  transform: translateY(6px);
-  box-shadow: 0 2px 0 currentColor, 0 6px 16px rgba(0, 0, 0, 0.5);
-}
-
-@keyframes pulseRunningBtn {
-  from { transform: scale(1); }
-  to { transform: scale(1.03); }
+.best-ribbon-icon {
+  font-size: 1.15rem;
 }
 
 .timer-keyboard-tip {
